@@ -1,46 +1,85 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import {bridge,entrance,housePoint,houses,riverCenter,riverHalfWidth,roadWidth,stage,villageBounds} from './hi3d-village-layout.mjs';
 
-export function buildGround(kit){
-  const {box,flat,rand,orb}=kit;
-  box('#81916e',0,-.27,0,130,.46,124);
-  box('#8e9e76',0,-.12,0,49,.24,47);
-  const sand='#cdb78f';
-  flat('#b3a381',0,2,7.2,7.0);
-  flat(sand,0,2,6.89,6.7,.018);
-  box(sand,0,.004,-7,3.75,.020,15); box(sand,0,.004,13.5,3.65,.020,14);
-  const road=box(sand,0,.004,-.7,28,.018,3.25); road.rotation.y=.083;
-  for(const direction of [-1,1]){
-    const branch=box(sand,direction*6.1,.004,6.75,13,.013,2.5); branch.rotation.y=-direction*.49;
-  }
-  for(let patchNo=0;patchNo<90;patchNo++){
-    const x=(rand()-.5)*47,z=(rand()-.5)*45;
-    if(Math.abs(x)<3||Math.abs(z)<3||Math.hypot(x,z-2)<7.1) continue;
-    flat(patchNo%2?'#80a165':'#91ac70',x,z,.35+rand()*1.1,.27+rand()*.57,.009);
-  }
-  for(let rim=0;rim<27;rim++){
-    const angle=rim*Math.PI*2/27;
-    if(Math.abs(Math.sin(angle))<.17||Math.abs(Math.cos(angle))<.22) continue;
-    orb('#ae9672',Math.cos(angle)*6.82,.07,2+Math.sin(angle)*6.65,.40,.15,.24).rotation.y=-angle;
-  }
-  const colors=['#ddcda8','#baa681','#c5b28e','#e0cfad','#b2a487'];
-  function paver(x,z,turn){
-    const piece=orb(colors[Math.floor(rand()*colors.length)],x,.027,z,.2+rand()*.25,.026,.12+rand()*.14);
-    piece.rotation.y=turn+(rand()-.5)*.55;
-  }
-  for(const [startX,startZ,endX,endZ,width] of [[0,-13.9,0,19.1,1.3],[-13.5,.42,13.5,-1.82,1],[-11.8,9.8,-.4,3.7,.7],[.4,3.7,11.8,9.8,.7]]){
-    const length=Math.hypot(endX-startX,endZ-startZ), heading=Math.atan2(endX-startX,endZ-startZ);
-    for(let step=0;step<length;step+=.52){
-      const along=step/length;
-      for(const side of [-1,1]){
-        const edge=side*(width+(rand()-.5)*.25);
-        paver(startX+(endX-startX)*along+Math.cos(heading)*edge,startZ+(endZ-startZ)*along-Math.sin(heading)*edge,heading+Math.PI/2);
-      }
+export function buildGround(scene,kit){
+  const {box,flat,rand,orb,col,beam,blocks,shape}=kit;
+  box('#acbaa1',0,-.52,0,158,.40,152);
+  function strip(color,low,high,lowY,highY){
+    const vertices=[],indices=[];
+    const rim=villageBounds.x+6;
+    for(let x=-rim;x<=rim;x+=.5){
+      const vertex=vertices.length/3;
+      vertices.push(x,lowY,low(x),x,highY,high(x));
+      if(vertex)indices.push(vertex-2,vertex-1,vertex,vertex,vertex-1,vertex+1);
     }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+    geometry.setIndex(indices);geometry.computeVertexNormals();
+    shape(geometry,color,0,0,0,1,1,1);
   }
-  for(let stone=0;stone<104;stone++){
-    const angle=stone*Math.PI*2/104, distance=6.28+rand()*.41;
-    paver(Math.cos(angle)*distance,2+Math.sin(angle)*distance*.97,-angle+Math.PI/2);
+  const south=x=>riverCenter(x)+riverHalfWidth;
+  const north=x=>riverCenter(x)-riverHalfWidth;
+  strip('#9db77f',()=>villageBounds.far-4,north,0,0);
+  strip('#98b47c',south,()=>villageBounds.near+4,0,0);
+  strip('#9c9674',north,x=>north(x)+.44,0,-.25);
+  strip('#a99d76',x=>south(x)-.44,south,-.25,0);
+  strip('#4f9f9e',north,south,-.116,-.116);
+  strip('#65babb',x=>north(x)+.48,x=>south(x)-.48,-.114,-.114);
+  strip('#77c8c2',x=>riverCenter(x)-.43,x=>riverCenter(x)+.54,-.112,-.112);
+  const ripples=[];
+  for(let index=0;index<48;index++){
+    const x=(rand()-.5)*58,offset=(rand()-.5)*2.56;
+    if(Math.abs(x)<bridge.halfWidth+.55)continue;
+    const line=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:index%3?'#c5ebe0':'#e3fbef',transparent:true,opacity:.5,depthWrite:false}));
+    line.rotation.x=-Math.PI/2;line.scale.set(.35+rand()*.84,.030+rand()*.061,1);
+    line.position.set(x,-.101,riverCenter(x)+offset);scene.add(line);
+    ripples.push({line,x,offset,phase:index*.72});
   }
+  for(let plank=bridge.far+.09;plank<bridge.near;plank+=.22){
+    box(['#bc885c','#ca986a','#af7d54'][Math.floor(rand()*3)],0,.004,plank,bridge.halfWidth*2+.22,.076,.208);
+  }
+  for(const side of [-1,1]){
+    const x=side*(bridge.halfWidth+.07);
+    const back=bridge.far+.13,front=bridge.near-.13;
+    for(let post=0;post<=5;post++){
+      const z=back+(front-back)*post/5;
+      col('#8a6045',x,.43,z,.112,.94);orb('#e0b982',x,.925,z,.12,.067,.12);
+    }
+    for(const y of [.44,.78])beam('#a16d49',[x,y,back],[x,y,front],.085);
+    blocks.push([x-.08,x+.08,back,front]);
+  }
+  const sand='#ddc7a4';
+  function path(x1,z1,x2,z2,width){
+    box(sand,(x1+x2)/2,.004,(z1+z2)/2,width,.014,Math.hypot(x2-x1,z2-z1)).rotation.y=Math.atan2(x2-x1,z2-z1);
+    for(const [x,z] of [[x1,z1],[x2,z2]])flat(sand,x,z,width/2,width/2,.011);
+  }
+  for(const [start,end] of [[stage.z+3.5,bridge.far],[bridge.near,entrance.z+1.5]]){
+    box(sand,0,.004,(start+end)/2,roadWidth,.014,end-start);
+  }
+  flat(sand,0,entrance.z+1.5,roadWidth/2,1.3,.011);
+  for(const house of Object.values(houses)){
+    const door=housePoint(house,0,house.depth/2+1.1);
+    path(house.turn*-2.15,door.z,door.x,door.z,1.52);
+  }
+  path(-18.5,-3.85,16.8,-3.85,1.65);
+  path(2.1,17.9,14.3,17.9,1.65);
+  flat(sand,0,stage.z+2.85,5.5,2.78,.015);
+  for(let index=0;index<112;index++){
+    const x=(rand()-.5)*48,z=(rand()-.5)*55;
+    if(Math.abs(x)<roadWidth/2+.5||Math.abs(z-riverCenter(x))<3.3||[17.9,-3.85,...Object.values(houses).map(house=>house.z)].some(pathZ=>Math.abs(z-pathZ)<1.6))continue;
+    flat(index%2?'#94ae72':'#a6bd83',x,z,.35+rand()*.94,.26+rand()*.55,.007);
+  }
+  for(let index=0;index<70;index++){
+    const x=(rand()-.5)*59;
+    if(Math.abs(x)<bridge.halfWidth+.7)continue;
+    const z=riverCenter(x)+(index%2?1:-1)*(2.10+rand()*.42);
+    orb(index%3?'#aaa486':'#908b79',x,.04,z,.19+rand()*.32,.10+rand()*.17,.18+rand()*.20).rotation.y=rand()*3;
+  }
+  for(const side of [-1,1])for(let z=stage.viewZ;z<=entrance.z+1;z+=.56){
+    if(z>bridge.far-.45&&z<bridge.near+.4)continue;
+    orb('#c3ad8e',side*(roadWidth/2+rand()*.26),.023,z,.16+rand()*.11,.037,.13+rand()*.092);
+  }
+  return {ripples};
 }
 
 export function buildLandscape(kit,scene){
@@ -66,19 +105,19 @@ export function buildLandscape(kit,scene){
     col('#795638',x,height*.33,z,.22,height*.66);
     for(let crown=0;crown<7;crown++){
       const phase=crown*Math.PI*.71, radius=crown ? height*.23 : 0;
-      orb(['#3a6947','#538052','#6b9752','#7b9f55'][crown%4],x+Math.cos(phase)*radius,height*(crown ? .88+rand()*.28:1.05),z+Math.sin(phase)*radius,height*.31,height*.31,height*.28);
+      kit.soft(['#688f55','#8eb16b','#9cba74','#a7be79'][crown%4],x+Math.cos(phase)*radius,height*(crown ? .88+rand()*.28:1.05),z+Math.sin(phase)*radius,height*.31,height*.31,height*.28);
     }
   }
-  for(const [x,z,height] of [[-17,15,5.9],[-16,-4,5.6],[16,1,6.2],[18,13,6.4],[8,-14,6.9],[-8,-14,6.4],[-20,0,6.5],[21,-7,5.8],[-5,14,5.4]]) palm(x,z,height);
-  for(const [x,z,height] of [[-17,1,3.6],[4,-11,3.7],[-6,-10,3.2],[18,-4,3.8],[-18,16,3.8],[8,15,3],[17,15,3.6],[-7.85,10,3.1]]) tree(x,z,height);
+  for(const [x,z,height] of [[-20.6,18,5.9],[-20.9,-14.5,5.6],[21.5,9,6.2],[21.5,15.8,6.4],[21.9,-15.1,6.9],[-21,5.8,6.5],[22.8,-9,5.8]]) palm(x,z,height);
+  for(const [x,z,height] of [[-22,6.1,3.6],[-20.8,20.4,3.8],[21.1,19.8,3.6],[-20.4,10.8,3.1]]) tree(x,z,height);
   for(let border=0;border<37;border++){
     const span=border%3;
-    const x=span===0 ? -24-rand()*11 : span===1 ? 23+rand()*10 : -25+rand()*48;
-    const z=span===2 ? -21-rand()*13 : -24+rand()*43;
+    const x=span===0 ? -villageBounds.x-3-rand()*11 : span===1 ? villageBounds.x+3+rand()*10 : -29+rand()*56;
+    const z=span===2 ? villageBounds.far-2-rand()*13 : -29+rand()*55;
     tree(x,z,2.8+rand()*3);
   }
   for(let hill=0;hill<13;hill++) orb(['#849581','#91a28c','#9aab9a'][hill%3],-53+hill*8,-4,-40-rand()*11,13+rand()*7,8+rand()*8,11+rand()*8);
-  const beds=[[-7,4,1.3],[-5.9,9.9,1.6],[5.1,10.4,1.3],[9.2,5,1],[-8.1,-4.5,1.7],[7,-5.5,1.4],[4.6,-10.6,1.2],[-14.5,2.4,1.2],[15.7,3.1,1.3],[8,14,1.7],[-10.5,13.9,1.9]];
+  const beds=[[-5,11.5,1.2],[4.6,12.8,.8],[9.2,6.5,1],[-7.6,-1.9,1.4],[5,-7.5,.75],[4.8,-14,1.2],[-17.7,7.1,1.2],[17.5,6.7,1.3],[6.9,20,1.03],[-13.7,20.6,1.5],[4.9,-18,1.4]];
   for(const [x,z,radius] of beds){
     kit.flat('#7f8e66',x,z,radius,radius*.62,.015);
     for(let sprig=0;sprig<17;sprig++){

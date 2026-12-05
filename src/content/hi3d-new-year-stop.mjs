@@ -1,7 +1,9 @@
+import {stalls} from '../world/hi3d-village-layout.mjs';
+
 const newYear='https://www.mkn.gov.my/web/ms/2024/02/13/menjelang-hari-ke-15-tahun-baru-cina/';
 
-export const newYearMarket={x:-10.5,z:12.5};
-export const stop={id:'new-year',name:'New Year Market',place:'Lantern Market',icon:'福',accent:'#f0b674',x:-10.5,z:14.2,host:'Wei Ming',signX:-10.5,signZ:13.15,markerY:3.45,markerZ:12.8,intro:'Wei Ming is preparing a Chinese New Year display. Look closely at his mandarin oranges and the red-and-gold firecracker-shaped ornament.'};
+export const newYearMarket=stalls.newYear;
+export const stop={id:'new-year',name:'New Year Market',place:'Lantern Market',icon:'福',accent:'#f0b674',x:newYearMarket.x,z:newYearMarket.z+1.7,host:'Wei Ming',signX:newYearMarket.x,signZ:newYearMarket.z+.65,markerY:3.45,markerZ:newYearMarket.z+.3,intro:'Wei Ming is preparing a Chinese New Year display. Look closely at his mandarin oranges and the red-and-gold firecracker-shaped ornament.'};
 
 export const exhibits={
   mandarin:{name:'Mandarin oranges',kind:'FESTIVAL FOOD',description:'Wei Ming has set out whole mandarins and peeled segments at the Chinese New Year stall. Look for the dimpled skin and the pale veins of the fruit.',source:['National Security Council: Chinese New Year',newYear]},

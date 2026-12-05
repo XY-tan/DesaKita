@@ -1,8 +1,12 @@
 import {exhibits,nearbyExhibits,points,stops} from '../content/hi3d-trail.mjs';
 import {stampLabels} from '../state/hi3d-passport.mjs';
+import {houses} from '../world/hi3d-village-layout.mjs';
+
+const homeAnchor={...houses.character,y:5.72};
 
 export function createTrailUI({visit,inspect,meet,passport}){
   const markers=document.getElementById('markers');
+  const homeLabel=document.getElementById('my-house');
   const trail=document.getElementById('stops');
   const nearby=document.getElementById('nearby');
   const interact=document.getElementById('interact');
@@ -29,6 +33,9 @@ export function createTrailUI({visit,inspect,meet,passport}){
   interact.onclick=interactNearby;
   function update(game){
     const {x,z,playing}=game.state;
+    const home=game.marker(homeAnchor);
+    homeLabel.hidden=!home.visible||(playing&&Math.hypot(x-homeAnchor.x,z-homeAnchor.z)>28);
+    if(!homeLabel.hidden){homeLabel.style.left=`${home.x}%`;homeLabel.style.top=`${home.y}%`;}
     let closest=2.6;nearest=null;
     for(const {point,choice,artifact} of items){
       const distance=Math.hypot(x-point.x,z-point.z);const anchor=game.marker(point);
@@ -48,6 +55,6 @@ export function createTrailUI({visit,inspect,meet,passport}){
     stampCount.textContent=`${passport.size} / ${Object.keys(stampLabels).length}`;
   }
   function notify(message){clearTimeout(toastTimer);toast.textContent=message;toastTimer=setTimeout(()=>{toast.textContent='';},4300);}
-  function loseWorld(){markers.replaceChildren();nearby.hidden=true;nearest=null;}
+  function loseWorld(){markers.replaceChildren();homeLabel.hidden=true;nearby.hidden=true;nearest=null;}
   return {update,updatePassport,notify,interactNearby,loseWorld};
 }

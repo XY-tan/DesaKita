@@ -1,6 +1,10 @@
-# CultureMY: Kampung Kita
+# CultureMY: Desa Kita
 
-Explore a fictional Malaysian heritage fair. Use WASD or the arrow keys to walk, drag the village view to turn the camera, and press E near a host. On touch screens, hold the on-screen arrows and drag the view to look. The village trail buttons offer shortcuts to each location.
+Explore a fictional Malaysian heritage fair. Use WASD or the arrow keys to walk, drag left or right to turn the camera or up and down to tilt it, and press E near a host. On touch screens, hold the on-screen arrows and drag the view with one finger. The village trail buttons offer shortcuts to each location. Walking speed is 2.8 world units per second, with the step cycle following distance traveled.
+
+You start at the Desa Kita entrance. Follow the central road and bridge to the performance stage. All four houses face the road. Look for the floating **My house** label on the entrance side, opposite the Malay house and its stalls. The Indian and Chinese houses are across the river. Two reserved stalls have empty counters for future exhibits. Open **Village map** for your live position, or use the home button to return to the gate. World positions are in `src/world/hi3d-village-layout.mjs`.
+
+Beside **My house**, hens and chicks roam the yard. The small **kebun** on its right has leafy greens, chilli plants and scallions.
 
 Use **Your avatar** to switch between the two illustrated characters before or during a walk. The choice is remembered in this browser when storage is available. Switching changes the avatar's appearance without resetting your location or passport. The default outfits are part of their GLBs; a costume picker is not included. Avatar outfit assets are listed separately from the movement code in `src/content/hi3d-avatars.mjs`.
 

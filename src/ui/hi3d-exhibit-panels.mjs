@@ -27,7 +27,7 @@ export function createPanels({canvas,pauseInput,passport,stamp,performLionDance}
   });
   function showStop(stop){
     view(()=>{
-      body.innerHTML=`${heading(stop.place,`MEET YOUR HOST  /  ${stop.host.toUpperCase()}`)}<p>${stop.intro}</p><div class="work exhibit-list">${nearbyExhibits[stop.id].map(id=>`<button type="button" class="quiet" data-item="${id}">◇ ${exhibits[id].name}</button>`).join('')}</div><p class="about-note">Kampung Kita is a fictional fair. The exhibits share a village, not one holiday.</p>`;
+      body.innerHTML=`${heading(stop.place,`MEET YOUR HOST  /  ${stop.host.toUpperCase()}`)}<p>${stop.intro}</p><div class="work exhibit-list">${nearbyExhibits[stop.id].map(id=>`<button type="button" class="quiet" data-item="${id}">◇ ${exhibits[id].name}</button>`).join('')}</div><p class="about-note">Desa Kita is a fictional fair. The exhibits share a village, not one holiday.</p>`;
       for(const item of body.querySelectorAll('[data-item]'))item.onclick=()=>showExhibit(item.dataset.item,stop.id);
     });
   }

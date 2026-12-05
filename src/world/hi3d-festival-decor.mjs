@@ -1,4 +1,5 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import {entrance,riverCenter,roadWidth,stage,villageBounds} from './hi3d-village-layout.mjs';
 
 export function createFestivalDecor(scene,kit){
   const {soft,col,mat}=kit;
@@ -17,22 +18,61 @@ export function createFestivalDecor(scene,kit){
 }
 
 export function buildSquareDecor(scene,kit,lantern){
-  const {box,beam,orb,label,wood,trim}=kit;
-  for(const side of [-1,1]){
-    box(wood,side*2.18,1.82,12.4,.27,3.62,.25); box(trim,side*2.18,3.62,12.4,.42,.12,.40);
-    lantern(side*1.85,2.47,12.42,.22);
+  const {box,beam,orb,label,wood,trim,blocks}=kit;
+  const gateZ=entrance.gateZ;
+  const gateSpan=roadWidth/2+.27;
+  function fence(from,to,zAt){
+    const count=Math.ceil((to-from)/1.8);
+    let previous=from;
+    for(let index=0;index<=count;index++){
+      const x=from+(to-from)*index/count,z=zAt(x);
+      box('#876447',x,.48,z,.14,.96,.14);
+      orb('#c49d6c',x,.975,z,.10,.07,.10);
+      if(index){
+        const before=zAt(previous);
+        for(const y of [.30,.67])beam('#aa8058',[previous,y,before],[x,y,z],.092);
+        if(before===z)blocks.push([previous,x,z-.08,z+.08]);
+      }
+      previous=x;
+    }
   }
-  beam(wood,[-2.35,3.32,12.4],[2.35,3.32,12.4],.19);
-  label('KAMPUNG KITA','SELAMAT DATANG',0,3.33,12.56,3.33);
-  for(const [x,z] of [[-5.9,5],[5.6,5],[-5.7,-1],[5.7,-1]]){ box(wood,x,2,z,.10,4,.10); orb(trim,x,4,z,.10,.12,.10); }
+  function sideGate(x,z){
+    for(const side of [-1,1]){
+      box('#866044',x+side*.84,.66,z,.21,1.32,.21);
+      box('#c19b72',x+side*.84,1.34,z,.28,.10,.28);
+      blocks.push([x+side*.84-.105,x+side*.84+.105,z-.105,z+.105]);
+    }
+    beam('#957050',[x-.93,1.69,z],[x+.93,1.69,z],.11);
+    label('PINTU','SIDE GATE',x,1.68,z+.09,.79,'#704f3c');
+  }
+  for(const side of [-1,1]){
+    const x=side*gateSpan;
+    box(wood,x,1.82,gateZ,.27,3.62,.25);box(trim,x,3.62,gateZ,.42,.12,.40);
+    beam(wood,[x,2.78,gateZ],[side*(gateSpan-.54),3.27,gateZ],.11);
+    lantern(side*(gateSpan-.33),2.47,gateZ+.04,.22);
+    blocks.push([x-.15,x+.15,gateZ-.15,gateZ+.15]);
+  }
+  beam(wood,[-gateSpan-.17,3.32,gateZ],[gateSpan+.17,3.32,gateZ],.19);
+  label('DESA KITA','SELAMAT DATANG',0,3.33,gateZ+.16,4.04);
+  const edge=villageBounds.x;
+  for(const [from,to] of [[-edge,-20.35],[-18.65,-gateSpan],[gateSpan,18.65],[20.35,edge]])fence(from,to,()=>gateZ);
+  for(const x of [-19.5,19.5])sideGate(x,gateZ);
+  for(const [from,to] of [[-edge,-3.3],[3.3,19.1],[20.8,edge]])fence(from,to,x=>riverCenter(x)+2.55);
+  sideGate(19.95,riverCenter(19.95)+2.55);
+  for(const [from,to] of [[-edge,-3.15],[3.15,edge]])fence(from,to,()=>stage.z+3.0);
+  for(const z of [12.75,-16.2])for(const x of [-3.48,3.48]){
+    box(wood,x,2,z,.10,4,.10);orb(trim,x,4,z,.10,.12,.10);
+    lantern(x,2.61,z,.18);
+  }
   const flags=[];
-  for(const z of [-1,5]) for(let flag=0;flag<16;flag++){
-    const x=-5.65+flag*.73;
-    const y=3.94-.71*(1-(x/5.7)**2);
+  for(const z of [12.75,-16.2]) for(let flag=0;flag<13;flag++){
+    const x=-3.48+flag*6.96/12;
+    const height=value=>3.94-.62*(1-(value/3.48)**2);
+    const y=height(x);
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute([-.21,0,0,.21,0,0,0,-.48,0],3)); geo.computeVertexNormals();
     const piece=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:['#de7958','#e4bd69','#85ac78','#e09d8c','#649c8a'][flag%5],side:THREE.DoubleSide}));
     piece.position.set(x,y,z); scene.add(piece); flags.push(piece);
-    if(flag<15){ const next=x+.73; beam('#80765a',[x,y+.018,z],[next,3.958-.71*(1-(next/5.7)**2),z],.022); }
+    if(flag<12){const next=x+6.96/12;beam('#80765a',[x,y+.018,z],[next,height(next)+.018,z],.022);}
   }
   return flags;
 }

@@ -1,8 +1,10 @@
-export const walkSpeed=1.85;
+import {onDryLand,villageBounds} from './hi3d-village-layout.mjs';
+
+export const walkSpeed=2.8;
 export const walkCycleDistance=1.98*2*.142/.54;
 
 export function canWalk(blocks,x,z){
-  return Math.abs(x)<19.6&&z>-15&&z<17.5&&!blocks.some(([left,right,back,front])=>x>left-.26&&x<right+.26&&z>back-.26&&z<front+.26);
+  return Math.abs(x)<villageBounds.x&&z>villageBounds.far&&z<villageBounds.near&&onDryLand(x,z)&&!blocks.some(([left,right,back,front])=>x>left-.26&&x<right+.26&&z>back-.26&&z<front+.26);
 }
 
 export function movePlayer(state,dt,keys,blocks){

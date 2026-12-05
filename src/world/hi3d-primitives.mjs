@@ -43,9 +43,9 @@ export function createPrimitives(scene){
 
   function flat(color,x,z,rx,rz,y=.015){ const mesh=shape(discGeo,color,x,y,z,rx,rz,1); mesh.rotation.x=-Math.PI/2; return mesh; }
 
-  function batchStatic(){
+  function batchStatic(parent=scene){
     const repeated=new Map();
-    for(const object of scene.children){
+    for(const object of parent.children){
       if(!object.isMesh||![boxGeo,orbGeo,faceGeo,columnGeo,discGeo].includes(object.geometry)||object.material.transparent)continue;
       const key=`${object.geometry.id}/${object.material.id}`;
       if(!repeated.has(key))repeated.set(key,[]);
@@ -55,7 +55,7 @@ export function createPrimitives(scene){
       if(batch.length<3)continue;
       const instances=new THREE.InstancedMesh(batch[0].geometry,batch[0].material,batch.length);
       batch.forEach((object,index)=>{object.updateMatrix();instances.setMatrixAt(index,object.matrix);});
-      scene.remove(...batch);scene.add(instances);
+      parent.remove(...batch);parent.add(instances);
     }
   }
   return {box,orb,soft,col,shadow,beam,label,shape,mat,faceGeo,flat,blocks,rand,wood,trim,teal,red,batchStatic};
