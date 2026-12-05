@@ -7,6 +7,7 @@ import {clampCameraPitch,createCameraRig,defaultCameraPitch} from './hi3d-camera
 import {createPicking} from './hi3d-picking.mjs';
 import {movePlayer,posePlayer} from './hi3d-player-motion.mjs';
 import {createPlayerAppearance} from './hi3d-player-appearance.mjs';
+import {buildHomeInterior,interiorEntrance} from './hi3d-home-interior.mjs';
 import {loadHostAppearances} from './hi3d-host-appearance.mjs';
 import {entrance,riverCenter} from './hi3d-village-layout.mjs';
 
@@ -17,6 +18,8 @@ export function createWorld(canvas) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#e4e8dc');
   scene.fog = new THREE.Fog('#e4e8dc', 44, 114);
+  const interiorScene=new THREE.Scene();
+  const interior=buildHomeInterior(interiorScene);
   const camera = new THREE.PerspectiveCamera(48, 1, .15, 160);
   scene.add(new THREE.HemisphereLight('#fff6e6', '#95a58d', 1.85));
   const sun = new THREE.DirectionalLight('#ffe7c7', 1.8);
@@ -26,16 +29,30 @@ export function createWorld(canvas) {
   const {hosts,player,playerShadow}=spawnCharacters(scene,kit,stops);
   loadHostAppearances(hosts,stops);
   const avatar=createPlayerAppearance(player.group);
-  const state={x:entrance.x,z:entrance.z,angle:entrance.angle,pitch:defaultCameraPitch,playing:false,showTime:0,showing:false,elapsed:0,walkPhase:0,walkWeight:0};
+  const state={x:entrance.x,z:entrance.z,angle:entrance.angle,pitch:defaultCameraPitch,playing:false,inside:false,villagePosition:null,showTime:0,showing:false,elapsed:0,walkPhase:0,walkWeight:0};
   const {positionCamera,snap}=createCameraRig(camera,state);
   const {marker,pick}=createPicking(canvas,camera,state,points,kit.faceGeo);
   function resize(){ const rect=canvas.getBoundingClientRect(); if(!rect.width || !rect.height) return; renderer.setSize(rect.width,rect.height,false); camera.aspect=rect.width/rect.height; camera.updateProjectionMatrix(); }
   function place(x,z){state.x=x;state.z=z;state.angle=entrance.angle;state.pitch=defaultCameraPitch;player.group.rotation.y=Math.PI+state.angle;snap();}
+  function enterHome(){
+    if(state.inside)return;
+    state.villagePosition={x:state.x,z:state.z,angle:state.angle,pitch:state.pitch};
+    state.inside=true;state.x=interiorEntrance.x;state.z=interiorEntrance.z;state.angle=0;state.pitch=.23;
+    interiorScene.add(player.group,playerShadow);player.group.rotation.y=Math.PI+state.angle;snap();
+  }
+  function exitHome(){
+    if(!state.inside)return;
+    state.inside=false;
+    scene.add(player.group,playerShadow);
+    const position=state.villagePosition??entrance;
+    state.x=position.x;state.z=position.z;state.angle=position.angle;state.pitch=position.pitch;
+    state.villagePosition=null;player.group.rotation.y=Math.PI+state.angle;snap();
+  }
   function turn(yaw,pitch=0){state.angle+=yaw;state.pitch=clampCameraPitch(state.pitch+pitch);}
   function update(dt,keys){
     state.elapsed+=dt;
     animateYard(dt,state.elapsed);
-    const {stepX,stepZ}=movePlayer(state,dt,keys,kit.blocks);
+    const {stepX,stepZ}=movePlayer(state,dt,keys,state.inside?interior.blocks:kit.blocks);
     posePlayer(state,player,playerShadow,dt,stepX,stepZ);
     avatar.pose(dt,state.walkPhase,state.walkWeight);
     flags.forEach((flag,index)=>flag.rotation.x=Math.sin(index*.57+state.elapsed*2)*.23);
@@ -53,8 +70,8 @@ export function createWorld(canvas) {
     if(state.showing){state.showTime+=dt;if(state.showTime>8) state.showing=false;}
     const bounce=state.showing ? Math.abs(Math.sin(state.showTime*7.5))*.33 : Math.sin(state.elapsed*2)*.032;
     lion.position.y=.59+bounce; lionHead.rotation.z=Math.sin(state.elapsed*(state.showing?5.2:1.6))*(state.showing?.28:.065); lion.rotation.y=Math.sin(state.elapsed*(state.showing?2.5:1.3))*(state.showing?.58:.06);
-    positionCamera(dt); renderer.render(scene,camera);
+    positionCamera(dt); renderer.render(state.inside?interiorScene:scene,camera);
   }
   resize(); update(0,new Set());
-  return {state,resize,update,marker,place,turn,pick,avatar};
+  return {state,resize,update,marker,place,turn,pick,avatar,enterHome,exitHome};
 }

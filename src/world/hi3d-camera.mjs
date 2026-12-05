@@ -11,10 +11,13 @@ export function createCameraRig(camera,state){
   let snapped=true;
   function positionCamera(dt){
     if(state.playing){
-      const radius=(camera.aspect<.83?12.6:11.1)/Math.cos(defaultCameraPitch);
+      const fieldOfView=state.inside?54:48;
+      if(camera.fov!==fieldOfView){camera.fov=fieldOfView;camera.updateProjectionMatrix();}
+      const radius=(state.inside?(camera.aspect<.83?4.8:4.8):(camera.aspect<.83?12.6:11.1))/Math.cos(defaultCameraPitch);
       const bearingX=Math.sin(state.angle),bearingZ=Math.cos(state.angle);
       const distance=radius*Math.cos(state.pitch);
-      target.set(state.x-bearingX,1.55,state.z-bearingZ);
+      const lookAhead=state.inside?2.1:1;
+      target.set(state.x-bearingX*lookAhead,1.55,state.z-bearingZ*lookAhead);
       view.set(target.x+bearingX*distance,target.y+radius*Math.sin(state.pitch),target.z+bearingZ*distance);
     }else if(camera.aspect<.83){
       target.set(0,1,-1); view.set(8,42,66);
