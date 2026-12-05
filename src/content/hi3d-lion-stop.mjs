@@ -1,6 +1,8 @@
+import {stage,stalls} from '../world/hi3d-village-layout.mjs';
+
 const newYear='https://www.mkn.gov.my/web/ms/2024/02/13/menjelang-hari-ke-15-tahun-baru-cina/';
 
-export const stop={...{id:'lion', name:'Lion Dance', place:'Lantern Courtyard', icon:'◈', accent:'#f0a58f', x:-10,z:8, host:'Jia Wei',signX:-12,signZ:8},intro:'Jia Wei, a Malaysian Chinese host, invites you to look at the lion costume, red lanterns and ang pau before the performance.'};
+export const stop={...{id:'lion', name:'Lion Dance', place:'Lantern Courtyard', icon:'◈', accent:'#f0a58f', x:-2.5,z:stage.z+3.45, host:'Jia Wei',signX:stage.x,signZ:stage.z,arrival:[stage.x,stage.viewZ]},intro:'Jia Wei invites you to look at the lion costume and the stage lanterns before the performance. The ang pau stall is beside the Chinese house.'};
 
 export const exhibits={
   lion:{name:'Lion dance costume',kind:'PERFORMANCE',description:'Performers coordinate their movements beneath a lion costume. In Malaysia, lion dance is seen at Chinese New Year and at other celebratory events. This model shows a stylized costume.',source:['Department of National Culture and Arts','https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1250'],action:'Watch in the courtyard'},
@@ -9,7 +11,7 @@ export const exhibits={
 };
 
 export const points=[
-  {id:'lion',name:'Lion costume',x:-13,y:2.52,z:6.44,stop:'lion'},
-  {id:'lantern',name:'Lantern',x:-10.97,y:2.65,z:4.64,stop:'lion'},
-  {id:'angpau',name:'Ang pau',x:-16.15,y:1.78,z:12.06,stop:'lion'},
+  {id:'lion',name:'Lion costume',x:stage.x,y:2.52,z:stage.z+.44,stop:'lion'},
+  {id:'lantern',name:'Lantern',x:stage.x+2.03,y:2.65,z:stage.z-1.36,stop:'lion'},
+  {id:'angpau',name:'Ang pau',x:stalls.angpau.x-.05,y:1.78,z:stalls.angpau.z+.56,stop:'lion'},
 ];

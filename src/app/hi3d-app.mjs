@@ -7,13 +7,17 @@ import {createTrailUI} from '../ui/hi3d-trail-ui.mjs';
 import {createPanels} from '../ui/hi3d-exhibit-panels.mjs';
 import {bindControls} from '../input/hi3d-controls.mjs';
 import {createFrameLoop} from './hi3d-frame-loop.mjs';
+import {entrance,stage} from '../world/hi3d-village-layout.mjs';
+import {createVillageMap} from '../ui/hi3d-village-map.mjs';
 
 export function mountApp(){
   const get=id=>document.getElementById(id);
   const canvas=get('world'), viewport=canvas.parentElement, loadNote=get('load-note');
   const passport=createPassport();
   const avatarPreference=createAvatarPreference();
-  const avatarPicker=get('avatar-picker'),avatarStatus=get('avatar-status');
+  const avatarPicker=get('avatar-picker'),avatarStatus=get('avatar-status'),villageMap=get('village-map');
+  const updateMap=createVillageMap(get('map-diagram'));
+  villageMap.addEventListener('toggle',()=>{if(game&&villageMap.open)updateMap(game.state);});
   const avatarButtons=[...avatarPicker.querySelectorAll('[data-avatar]')];
   let avatarRequest=0;
   let game=null;
@@ -23,11 +27,11 @@ export function mountApp(){
     active:()=>Boolean(game)&&!panels.open&&!loop.hidden,
     start,
     interact:trail.interactNearby,
-    turn:angle=>{game.state.angle+=angle;},
+    turn:(yaw,pitch)=>game.turn(yaw,pitch),
     pick:(x,y)=>{const hit=game.pick(x,y);if(hit)panels.showExhibit(hit.id,hit.stop);}
   });
   const loop=createFrameLoop(dt=>{
-    if(game&&!panels.open){game.update(dt,controls.movement);trail.update(game);}
+    if(game&&!panels.open)renderWorld(dt,controls.movement);
   },controls.clear);
 
   function start(focus=false){
@@ -35,7 +39,11 @@ export function mountApp(){
     game.state.playing=true;get('intro').classList.add('dismissed');viewport.classList.add('playing');
     if(focus)canvas.focus({preventScroll:true});
   }
-  function renderNow(){if(game&&!loop.hidden){game.update(0,new Set());trail.update(game);}}
+  function renderWorld(dt,keys){
+    game.update(dt,keys);trail.update(game);
+    if(villageMap.open)updateMap(game.state);
+  }
+  function renderNow(){if(game&&!loop.hidden)renderWorld(0,new Set());}
   async function chooseAvatar(id){
     if(!game||!Object.hasOwn(avatars,id))return;
     const world=game,request=++avatarRequest;
@@ -56,7 +64,7 @@ export function mountApp(){
     }
   }
   function visit(stop){
-    if(game){start();game.place(stop.x*.91,stop.z+1.6);renderNow();}
+    if(game){start();game.place(...(stop.arrival??[stop.x,stop.z+1.6]));renderNow();}
     const items=nearbyExhibits[stop.id];
     if(items.length===1)panels.showExhibit(items[0],stop.id);else panels.showStop(stop);
   }
@@ -66,7 +74,7 @@ export function mountApp(){
     trail.notify(passport.size===Object.keys(stampLabels).length?'All four passport stamps earned!':`Passport stamp: ${stampLabels[id]}`);
   }
   function performLionDance(){
-    if(game){start();game.place(-11.8,10.2);game.state.angle=0;game.state.showTime=0;game.state.showing=true;renderNow();trail.notify('Lion dance performance • Lantern Courtyard');}
+    if(game){start();game.place(stage.x,stage.viewZ);game.state.showTime=0;game.state.showing=true;renderNow();trail.notify('Lion dance performance • Lantern Courtyard');}
     else trail.notify('The 3D performance requires WebGL.');
   }
 
@@ -75,10 +83,10 @@ export function mountApp(){
     else panels.showStop(stops[0]);
   };
   get('home').onclick=()=>{
-    if(game){start(true);game.place(0,5.7);renderNow();}
+    if(game){start(true);game.place(entrance.x,entrance.z);renderNow();}
     else trail.notify('Use the trail buttons to browse the village exhibits.');
   };
-  get('rotate').onclick=()=>{if(game){start(true);game.state.angle+=Math.PI/3;}};
+  get('rotate').onclick=()=>{if(game){start(true);game.turn(Math.PI/3);}};
   avatarButtons.forEach(button=>{button.onclick=()=>chooseAvatar(button.dataset.avatar);});
   canvas.addEventListener('webglcontextlost',event=>{
     event.preventDefault();game=null;loop.stop();trail.loseWorld();loadNote.hidden=false;

@@ -8,6 +8,9 @@ import {createPassport,passportKey,stampLabels} from '../src/state/hi3d-passport
 import {canWalk,movePlayer,posePlayer,walkCycleDistance} from '../src/world/hi3d-player-motion.mjs';
 import {hostDesigns} from '../src/world/hi3d-host-appearance.mjs';
 import {avatarKey,createAvatarPreference} from '../src/state/hi3d-avatar-preference.mjs';
+import {bridge,entrance,futureStalls,homeGarden,houseFootprint,housePoint,houses,riverCenter,stage,stalls} from '../src/world/hi3d-village-layout.mjs';
+import {clampCameraPitch,createCameraRig,defaultCameraPitch} from '../src/world/hi3d-camera.mjs';
+import {PerspectiveCamera} from '../vendor/three.module.min.js';
 
 test('each exhibit has a unique marker, matching stop, and model module',async()=>{
   assert.equal(new Set(stops.map(stop=>stop.id)).size,stops.length);
@@ -69,13 +72,59 @@ test('congkak sowing returns a new board and preserves all 56 seeds',()=>{
 });
 
 test('player movement is collision-limited and works without rendering',()=>{
-  const blocks=[[-1,1,-2,-1]];
-  const player={x:0,z:0,angle:0,playing:true};
+  const blocks=[[-1,1,8,9]];
+  const player={x:0,z:10,angle:0,playing:true};
   const forward=new Set(['up']);
-  assert.ok(canWalk(blocks,0,0));
-  assert.equal(canWalk(blocks,0,-1.5),false);
+  assert.ok(canWalk(blocks,0,10));
+  assert.equal(canWalk(blocks,0,8.5),false);
   for(let frame=0;frame<30;frame++)movePlayer(player,1/60,forward,blocks);
-  assert.ok(player.z<0&&player.z>=-.74);
+  assert.ok(player.z<10&&player.z>=9.26);
+});
+
+test('the entrance and stage are connected by a walkable bridge across the river',()=>{
+  assert.ok(entrance.z>entrance.gateZ);
+  assert.ok(houses.character.x<0&&houses.malay.x>0&&houses.indian.x<0&&houses.chinese.x>0);
+  assert.ok(houses.character.z>bridge.near&&houses.malay.z>bridge.near);
+  assert.ok(houses.indian.z<bridge.far&&houses.chinese.z<bridge.far&&stage.z<houses.chinese.z);
+  for(let z=entrance.z;z>=stage.viewZ;z-=.12)assert.ok(canWalk([],entrance.x,z));
+  for(const x of [-18,-8,8,18])assert.equal(canWalk([],x,riverCenter(x)),false);
+  for(const {x,z} of futureStalls)assert.ok(canWalk([],x,z));
+  for(const stop of stops)assert.ok(canWalk([],...(stop.arrival??[stop.x,stop.z+1.6])),stop.id);
+});
+
+test('camera pitch is bounded and tilting preserves the horizontal bearing',()=>{
+  const state={x:3,z:8,angle:.67,pitch:defaultCameraPitch,playing:true};
+  const camera=new PerspectiveCamera(48,1.6,.15,160);
+  const {positionCamera,snap}=createCameraRig(camera,state);
+  const measure=pitch=>{
+    state.pitch=clampCameraPitch(pitch);snap();positionCamera(0);
+    return {height:camera.position.y,bearing:Math.atan2(camera.position.x-state.x,camera.position.z-state.z)};
+  };
+  const low=measure(-1),normal=measure(defaultCameraPitch),high=measure(2);
+  assert.ok(low.height>1.55&&low.height<normal.height&&normal.height<high.height);
+  assert.deepEqual(measure(-100),low);
+  assert.deepEqual(measure(100),high);
+  for(const {bearing} of [low,normal,high])assert.ok(Math.abs(bearing-state.angle)<1e-9);
+});
+
+test('the kebun sits off the right end of the home and the Chinese stall fronts align',()=>{
+  const home=houses.character;
+  assert.ok(homeGarden.z+homeGarden.depth/2<housePoint(home,home.width/2,0).z);
+  assert.equal(stalls.angpau.z,stalls.newYear.z);
+  assert.equal(stalls.angpau.z,futureStalls[1].z);
+});
+
+test('house entries face the corridor and the character-house side has no stalls',()=>{
+  for(const house of Object.values(houses)){
+    const door=housePoint(house,0,house.depth/2);
+    assert.equal(door.z,house.z);
+    assert.ok(Math.abs(door.x)<Math.abs(house.x));
+    const [left,right,back,front]=houseFootprint(house,house.width/2,-house.depth/2,house.depth/2);
+    assert.ok(Math.abs((right-left)-house.depth)<1e-8);
+    assert.ok(Math.abs((front-back)-house.width)<1e-8);
+  }
+  assert.ok([...Object.values(stalls),...futureStalls].every(({x,z})=>x>=0||z<0));
+  assert.ok(stalls.ketupat.x<housePoint(houses.malay,0,houses.malay.depth/2).x);
 });
 
 test('the gait follows distance traveled and returns to idle when blocked',()=>{

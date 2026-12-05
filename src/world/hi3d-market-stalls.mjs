@@ -2,6 +2,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import {newYearMarket} from '../content/hi3d-new-year-stop.mjs';
 import {mountDisplay} from '../models/hi3d-mount-display.mjs';
 import {buildMandarin,buildOrnament} from '../models/exhibits/hi3d-market-model.mjs';
+import {displays,stalls} from './hi3d-village-layout.mjs';
 
 export function buildNewYearMarket(scene,kit,lantern){
   const {x,z}=newYearMarket;
@@ -51,33 +52,39 @@ export function buildNewYearMarket(scene,kit,lantern){
 export function decorateWorkshopAndStalls(kit){
   const {box,col,orb,beam,label,blocks}=kit;
   const gold='#dfb571',teal='#386e61',wood='#654230';
-  const kiteX=-10.03,kiteZ=-5.19;
+  const kiteX=displays.wau.x,kiteZ=displays.wau.z-.22;
+  const textileX=displays.batik.x;
+  const canopyX=(kiteX+textileX)/2;
+  box('#93614b',canopyX,3.30,kiteZ-.12,5.52,.13,1.45).rotation.x=.24;
+  for(let stripe=0;stripe<12;stripe++)box(stripe%2?'#536d69':'#f3d9ab',canopyX+(stripe-5.5)*.46,3.325,kiteZ-.10,.46,.128,1.48).rotation.x=.24;
+  for(const post of [textileX-1.03,kiteX+1.27])box(wood,post,1.64,kiteZ-.28,.12,3.26,.15);
+  label('BATIK & WAU','BENGKEL KRAF',canopyX,3.42,kiteZ+.66,2.73,'#376253');
   for(const side of [-1,1]){
     box(wood,kiteX+side*1.27,1.64,kiteZ,.12,3.26,.15);
     box(teal,kiteX+side*1.27,2.98,kiteZ,.205,.25,.22);
     beam(gold,[kiteX+side*1.24,2.63,kiteZ],[kiteX+side*.90,3.10,kiteZ],.055);
   }
   box(teal,kiteX,3.15,kiteZ,2.85,.19,.45);
-  label('BENGKEL WAU','KITE WORKSHOP',kiteX,3.27,kiteZ+.25,2.12,'#376253');
   for(let stitch=-5;stitch<=5;stitch++){
     box(gold,kiteX+stitch*.225,3.09,kiteZ+.233,.10,.105,.025).rotation.z=Math.PI/4;
   }
   blocks.push([kiteX-1.42,kiteX+1.42,kiteZ-.21,kiteZ+.11]);
-  label('KETUPAT','MALAY FOOD STALL',13,3.03,9.14,2.46,'#355c45');
-  label('MURUKKU','INDIAN SNACK STALL',16.8,3.04,9.12,2.47,'#69384e');
-  label('ANG PAU','LANTERN COURTYARD',-16.1,3.02,12.28,2.47,'#952f3c');
+  const {ketupat,murukku,angpau}=stalls;
+  label('KETUPAT','MALAY FOOD STALL',ketupat.x,3.03,ketupat.z+.84,2.46,'#355c45');
+  label('MURUKKU','INDIAN SNACK STALL',murukku.x,3.04,murukku.z+.82,2.47,'#69384e');
+  label('ANG PAU','LANTERN COURTYARD',angpau.x,3.02,angpau.z+.78,2.47,'#952f3c');
   for(let motif=-5;motif<=5;motif++){
-    const sx=13+motif*.24;
-    for(const offset of [-1,1])box(offset<0?'#59a16e':'#e0c379',sx,.76+offset*.095,9.016,.12,.12,.035).rotation.z=Math.PI/4;
-    const mx=16.8+motif*.245;
+    const sx=ketupat.x+motif*.24;
+    for(const offset of [-1,1])box(offset<0?'#59a16e':'#e0c379',sx,.76+offset*.095,ketupat.z+.716,.12,.12,.035).rotation.z=Math.PI/4;
+    const mx=murukku.x+motif*.245;
     for(let petal=0;petal<5;petal++){
       const phase=petal*Math.PI*2/5;
-      orb(petal%2?'#eda854':'#ffcc76',mx+Math.cos(phase)*.078,.78+Math.sin(phase)*.078,9.018,.052,.055,.025);
+      orb(petal%2?'#eda854':'#ffcc76',mx+Math.cos(phase)*.078,.78+Math.sin(phase)*.078,murukku.z+.718,.052,.055,.025);
     }
-    orb('#e35b56',mx,.78,9.057,.036,.038,.020);
+    orb('#e35b56',mx,.78,murukku.z+.757,.036,.038,.020);
   }
   for(const side of [-1,1]){
-    for(let bead=0;bead<8;bead++)orb(bead%3?'#e9ac52':'#f5d48e',16.8+side*1.52,2.45-bead*.105,9.19,.076,.065,.06);
-    col('#be5145',16.8+side*1.52,1.67,9.19,.061,.12);
+    for(let bead=0;bead<8;bead++)orb(bead%3?'#e9ac52':'#f5d48e',murukku.x+side*1.52,2.45-bead*.105,murukku.z+.89,.076,.065,.06);
+    col('#be5145',murukku.x+side*1.52,1.67,murukku.z+.89,.061,.12);
   }
 }

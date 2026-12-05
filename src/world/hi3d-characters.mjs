@@ -1,4 +1,5 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import {entrance} from './hi3d-village-layout.mjs';
 
 export function spawnCharacters(scene,kit,stops){
   const {box,soft,col,flat,shadow}=kit;
@@ -38,7 +39,8 @@ export function spawnCharacters(scene,kit,stops){
     flat(stop.accent,stop.x,stop.z,.65,.65,.05);
     const visitor=character(stop.x,stop.z,looks[index]); visitor.group.rotation.y=stop.x*.04; return visitor;
   });
-  const player=character(0,5.7,['#bb7c55','#e4bb68','#476c68','#422e24','player']);
-  const playerShadow=shadow(0,5.7,.47,.31);
+  const player=character(entrance.x,entrance.z,['#bb7c55','#e4bb68','#476c68','#422e24','player']);
+  player.group.rotation.y=Math.PI;
+  const playerShadow=shadow(entrance.x,entrance.z,.47,.31);
   return {hosts,player,playerShadow};
 }

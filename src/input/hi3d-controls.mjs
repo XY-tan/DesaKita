@@ -20,16 +20,22 @@ export function bindControls(canvas,{active,start,interact,turn,pick}){
     button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>movement.delete(button.dataset.key);
   }
   canvas.onpointerdown=event=>{
-    if(!active()||event.button!==0)return;
-    canvas.setPointerCapture(event.pointerId);drag={start:event.clientX,x:event.clientX,y:event.clientY,moved:false};
+    if(!active()||event.button!==0||drag)return;
+    const {clientX:x,clientY:y,pointerId}=event;
+    canvas.setPointerCapture(pointerId);drag={pointerId,startX:x,startY:y,x,y,moved:false};
   };
   canvas.onpointermove=event=>{
-    if(!drag||!active())return;
-    if(Math.hypot(event.clientX-drag.start,event.clientY-drag.y)>4)drag.moved=true;
-    if(drag.moved){start();turn(-(event.clientX-drag.x)*.007);}
-    drag.x=event.clientX;
+    if(drag?.pointerId!==event.pointerId||!active())return;
+    const {clientX:x,clientY:y}=event;
+    if(!drag.moved&&Math.hypot(x-drag.startX,y-drag.startY)<=4)return;
+    drag.moved=true;start();turn((drag.x-x)*.007,(drag.y-y)*.006);
+    drag.x=x;drag.y=y;
   };
-  canvas.onpointerup=event=>{if(drag&&!drag.moved&&active())pick(event.clientX,event.clientY);drag=null;};
-  canvas.onpointercancel=()=>{drag=null;};
+  canvas.onpointerup=event=>{
+    if(drag?.pointerId!==event.pointerId)return;
+    const clicked=!drag.moved;drag=null;
+    if(clicked&&active())pick(event.clientX,event.clientY);
+  };
+  canvas.onpointercancel=canvas.onlostpointercapture=event=>{if(drag?.pointerId===event.pointerId)drag=null;};
   return {movement,clear};
 }

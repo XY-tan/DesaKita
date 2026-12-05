@@ -1,9 +1,10 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import {mountDisplay} from '../models/hi3d-mount-display.mjs';
+import {stage} from './hi3d-village-layout.mjs';
 
 export function buildLionStage(scene,kit,lantern){
   const {box,beam,label,soft,blocks}=kit;
-  const stageX=-13,stageZ=6;
+  const {x:stageX,z:stageZ}=stage;
   box('#6e4533',stageX,.23,stageZ,6,.46,4.15); box('#ad7650',stageX,.48,stageZ,6.1,.09,4.22);
   box('#b54a3d',stageX,.56,stageZ,5.23,.045,3.55);
   for(const side of [-1,1]){
