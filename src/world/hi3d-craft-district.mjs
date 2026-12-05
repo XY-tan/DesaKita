@@ -1,6 +1,8 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import {loadExhibitGLB} from '../models/hi3d-load-exhibit.mjs';
+import {photoExhibits} from '../models/hi3d-photo-exhibits.mjs';
 
-export function buildCraftDisplays(kit){
+export function buildCraftDisplays(kit,scene){
   const {box,beam,soft,shape,trim,wood,blocks}=kit;
   const textile=box('#456e5a',-13.55,1.38,-4.72,1.56,1.45,.09);
   textile.rotation.x=-.12;
@@ -20,11 +22,23 @@ export function buildCraftDisplays(kit){
   for(const side of [-1,1])for(let dot=0;dot<5;dot++)soft(trim,kiteX+side*(.17+dot*.155),2.48-dot*.014,kiteZ+.025,.042,.042,.021);
   for(const side of [-1,1]) box(wood,1.76+side*.47,.52,-11.8,.14,1.04,.44);
   box('#a1774e',1.76,1.075,-11.8,1.58,.15,.80);
-  soft('#8f583b',1.76,1.19,-11.8,.81,.11,.29);
+  const board=new THREE.Group();
+  board.position.set(1.76,1.15,-11.8);
+  const illustration=new THREE.Group();board.add(illustration);scene.add(board);
+  soft('#8f583b',0,.04,0,.81,.11,.29,illustration);
   for(let pit=0;pit<7;pit++)for(const side of [-1,1]){
-    soft('#503c2c',1.76+(pit-3)*.177,1.275,-11.8+side*.118,.066,.031,.07);
-    soft('#e0c082',1.74+(pit-3)*.177,1.296,-11.8+side*.109,.025,.027,.025);
+    soft('#503c2c',(pit-3)*.177,.125,side*.118,.066,.031,.07,illustration);
+    soft('#e0c082',-.02+(pit-3)*.177,.146,side*.109,.025,.027,.025,illustration);
   }
+  loadExhibitGLB(photoExhibits.congkak.villageFile).then(model=>{
+    const bounds=new THREE.Box3().setFromObject(model);
+    const size=bounds.getSize(new THREE.Vector3()), center=bounds.getCenter(new THREE.Vector3());
+    const scale=Math.min(1.52/size.x,.70/size.z);
+    if(!Number.isFinite(scale)||scale<=0)return;
+    const mount=new THREE.Group();mount.scale.setScalar(scale);
+    mount.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+    mount.add(model);board.add(mount);board.remove(illustration);
+  }).catch(error=>console.warn('Could not load village congkak board',error));
   blocks.push([-14.48,-12.58,-4.92,-4.54],[-11.08,-9,-5.23,-4.78],[.96,2.56,-12.22,-11.38]);
 }
 

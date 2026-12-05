@@ -12,11 +12,11 @@ export function createWorld(canvas) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#9ac7b0');
-  scene.fog = new THREE.Fog('#accbbb', 45, 100);
+  scene.background = new THREE.Color('#c1ccc0');
+  scene.fog = new THREE.Fog('#c1ccc0', 41, 101);
   const camera = new THREE.PerspectiveCamera(48, 1, .15, 160);
-  scene.add(new THREE.HemisphereLight('#fff5dc', '#6b8b6a', 2.03));
-  const sun = new THREE.DirectionalLight('#ffe5ad', 2.1);
+  scene.add(new THREE.HemisphereLight('#fff5e4', '#73816b', 1.8));
+  const sun = new THREE.DirectionalLight('#ffe9c6', 2.15);
   sun.position.set(-19,30,10);
   scene.add(sun);
   const {kit,lion,lionHead,flags,lanterns}=buildVillage(scene);

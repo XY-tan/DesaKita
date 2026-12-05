@@ -16,7 +16,7 @@ export function buildVillage(scene){
   house(12,-11,6.3,5,wood,'#c39765','LAMAN KOLAM','PATTERN COURTYARD');
   house(-19,-12,3.7,4.5,teal,'#a77958','RUMAH','KAYU');
   house(16,-16,3.5,3.9,red,'#a97958','RUMAH','KAYU');
-  buildCraftDisplays(kit);
+  buildCraftDisplays(kit,scene);
   const {lion,lionHead}=buildLionStage(scene,kit,lantern);
   stall(13,8.3,'#78a372','ketupat'); stall(16.8,8.3,'#d77e55','snacks'); stall(-16.1,11.5,'#c45043','angpau');
   label('PASAR WARISAN','FOOD LANE',14.1,3.42,8.3,3.31);

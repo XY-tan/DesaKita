@@ -1,12 +1,16 @@
 # 3D asset plan
 
-The prototype already has procedural 3D shapes for all nine exhibits, the village, and characters. No new GLB files were generated in this refactor. Do not ask the art team to replace the whole village before testing one asset end to end.
+In-world assets stay lightweight. The congkak table uses a smaller GLB made from the same source as its detailed inspection model; other in-world exhibits use illustrations. Detailed GLBs load only when inspected. To add a photo-based preview, put a self-contained GLB in `assets/exhibits/` and map its exhibit ID in `src/models/hi3d-photo-exhibits.mjs`. Keep the illustration as a fallback and add credit for the source reference.
+
+| Detail preview | Visual reference | Notes |
+| --- | --- | --- |
+| Congkak board | Photo supplied by the project team, iStock image 1167042247 | Reference is not bundled. Verify photo rights before public release. |
+| Kolam | Photo supplied by the project team, multicolored floor design with a brass lamp | Photo-based reconstruction, not a measured scan. |
+| Lion dance costume | Photo supplied by the project team, red and gold costume | Static inspection model; separate animated courtyard performance. |
 
 | Order | Assets | Why |
 | --- | --- | --- |
-| First | Wau bulan | One hero asset tests the full path: in-world placement, inspectable model, existing hotspot and workshop, and browser load time. |
-| Next | Congkak board, ketupat, lion dance costume | These are recognizable objects whose silhouettes and material details matter. Keep the performance rig a separate task from a static lion exhibit model. |
-| Then | Batik sample, kolam display, murukku, red lantern, ang pau | Use a documented reference for each. Some flat subjects benefit more from artwork or texture work than a mesh-generation pass. |
+| Next | Wau bulan, batik sample, ketupat, murukku, red lantern, ang pau | Use a documented photo for each. Keep the current preview clearly labeled as illustrated until its replacement is ready. |
 | Later | Standalone buildings, props and characters as needed | Replace visual meshes independently of gameplay collision. New avatars or movable performers need their own animation checks. |
 
 ## Acceptance for the first asset PR

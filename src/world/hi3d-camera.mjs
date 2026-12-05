@@ -9,9 +9,9 @@ export function createCameraRig(camera,state){
       target.set(state.x-1.0*Math.sin(state.angle),1.55,state.z-1.0*Math.cos(state.angle));
       view.set(state.x+Math.sin(state.angle)*distance,7.55,state.z+Math.cos(state.angle)*distance);
     }else if(camera.aspect<.83){
-      target.set(-1,1,1); view.set(13,22,49);
+      target.set(-1,1,-1); view.set(16,28,48);
     }else{
-      target.set(-5,1,0); view.set(14,18,29);
+      target.set(-6,1,-1); view.set(19,25,33);
     }
     if(snapped){camera.position.copy(view);snapped=false;}else camera.position.lerp(view,1-Math.exp(-dt*8));
     camera.lookAt(target); camera.updateMatrixWorld();

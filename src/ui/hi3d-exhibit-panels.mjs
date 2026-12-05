@@ -1,6 +1,6 @@
 import {exhibits,nearbyExhibits,stopsById} from '../content/hi3d-trail.mjs';
-import {modelFactories} from '../models/hi3d-exhibit-models.mjs';
-import {mountPreview} from '../viewer/hi3d-model-preview.mjs';
+import {loadExhibit} from '../models/hi3d-load-exhibit.mjs';
+import {disposePreviewModel,mountPreview} from '../viewer/hi3d-model-preview.mjs';
 import {workshops} from '../activities/hi3d-activities.mjs';
 import {stampLabels} from '../state/hi3d-passport.mjs';
 
@@ -36,10 +36,14 @@ export function createPanels({canvas,pauseInput,passport,stamp,performLionDance}
     view(ticket=>{
       body.innerHTML=`${heading(item.name,`OBJECT STUDY  /  ${item.kind}`)}<div class="exhibit-view"><canvas id="item-canvas" tabindex="0" aria-label="Rotate ${item.name} with the arrow keys or drag"></canvas><div class="model-hint" role="status">LOADING 3D MODEL…</div></div><p>${item.description}</p><a class="source" href="${item.source[1]}" target="_blank" rel="noopener noreferrer">${item.source[0]} ↗</a><div class="bar activity-nav"><button class="quiet" id="more">${nearbyExhibits[stopId].length>1?'More at this stop':'Back to the host'}</button>${item.action?`<button class="primary" id="activity">${item.action} ↗</button>`:''}</div>`;
       const modelView=body.querySelector('.exhibit-view'), modelCanvas=modelView.querySelector('canvas');
-      modelFactories[id]().then(({buildModel})=>{
-        if(!panel.open||ticket!==revision)return;
-        disposeModel=mountPreview(modelCanvas,id,buildModel());
+      loadExhibit(id).then(({model,detail,credit})=>{
+        if(!panel.open||ticket!==revision){disposePreviewModel(model);return;}
+        try{disposeModel=mountPreview(modelCanvas,id,model);}catch(error){disposePreviewModel(model);throw error;}
         modelView.querySelector('.model-hint').textContent='DRAG OR USE ARROW KEYS TO ROTATE';
+        const label=document.createElement('p');label.className='model-credit';
+        label.textContent=detail==='photo'?`Hi3D model · ${credit??'Photo supplied by the project team'}`:detail==='fallback'?'Detailed model unavailable · showing the village illustration':'Illustrated 3D model';
+        modelView.after(label);
+        modelView.dataset.detail=detail;
         modelView.dataset.ready='true';
       }).catch(()=>{
         if(panel.open&&ticket===revision)modelView.innerHTML='<p>3D preview unavailable. The introduction and any activity are still available.</p>';

@@ -28,6 +28,7 @@ dialog::backdrop{background:#091a13b0;backdrop-filter:blur(4px)}
 .exhibit-view canvas{display:block;width:100%;height:clamp(180px,31dvh,320px);touch-action:none;cursor:grab}
 .exhibit-view canvas:active{cursor:grabbing}
 .model-hint{position:absolute;pointer-events:none;left:12px;bottom:8px;color:#e6d6a5;font-size:10px;letter-spacing:.1em}
+.model-credit{font-size:11px!important;color:#b9c0a6!important;margin:6px 0 0!important}
 .source{color:#b8ce9f;font-size:11px;text-underline-offset:3px}
 .source:hover{color:#f4d391}
 .about-note{font-size:11px!important;color:#b9c0a6!important;margin-top:13px!important}

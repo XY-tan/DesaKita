@@ -2,10 +2,10 @@ import * as THREE from '../../vendor/three.module.min.js';
 
 export function buildGround(kit){
   const {box,flat,rand,orb}=kit;
-  box('#6b9558',0,-.25,0,64,.42,62);
-  box('#87a66b',0,-.12,0,42,.24,44);
-  const sand='#d6b281';
-  flat('#cfa77b',0,2,7.2,7.0);
+  box('#81916e',0,-.27,0,130,.46,124);
+  box('#8e9e76',0,-.12,0,49,.24,47);
+  const sand='#cdb78f';
+  flat('#b3a381',0,2,7.2,7.0);
   flat(sand,0,2,6.89,6.7,.018);
   box(sand,0,.004,-7,3.75,.020,15); box(sand,0,.004,13.5,3.65,.020,14);
   const road=box(sand,0,.004,-.7,28,.018,3.25); road.rotation.y=.083;
@@ -21,6 +21,25 @@ export function buildGround(kit){
     const angle=rim*Math.PI*2/27;
     if(Math.abs(Math.sin(angle))<.17||Math.abs(Math.cos(angle))<.22) continue;
     orb('#ae9672',Math.cos(angle)*6.82,.07,2+Math.sin(angle)*6.65,.40,.15,.24).rotation.y=-angle;
+  }
+  const colors=['#ddcda8','#baa681','#c5b28e','#e0cfad','#b2a487'];
+  function paver(x,z,turn){
+    const piece=orb(colors[Math.floor(rand()*colors.length)],x,.027,z,.2+rand()*.25,.026,.12+rand()*.14);
+    piece.rotation.y=turn+(rand()-.5)*.55;
+  }
+  for(const [startX,startZ,endX,endZ,width] of [[0,-13.9,0,19.1,1.3],[-13.5,.42,13.5,-1.82,1],[-11.8,9.8,-.4,3.7,.7],[.4,3.7,11.8,9.8,.7]]){
+    const length=Math.hypot(endX-startX,endZ-startZ), heading=Math.atan2(endX-startX,endZ-startZ);
+    for(let step=0;step<length;step+=.52){
+      const along=step/length;
+      for(const side of [-1,1]){
+        const edge=side*(width+(rand()-.5)*.25);
+        paver(startX+(endX-startX)*along+Math.cos(heading)*edge,startZ+(endZ-startZ)*along-Math.sin(heading)*edge,heading+Math.PI/2);
+      }
+    }
+  }
+  for(let stone=0;stone<104;stone++){
+    const angle=stone*Math.PI*2/104, distance=6.28+rand()*.41;
+    paver(Math.cos(angle)*distance,2+Math.sin(angle)*distance*.97,-angle+Math.PI/2);
   }
 }
 
@@ -58,14 +77,20 @@ export function buildLandscape(kit,scene){
     const z=span===2 ? -21-rand()*13 : -24+rand()*43;
     tree(x,z,2.8+rand()*3);
   }
-  for(let hill=0;hill<13;hill++) orb(['#719d7a','#7da98a','#8db396'][hill%3],-53+hill*8,-4,-40-rand()*11,13+rand()*7,8+rand()*8,11+rand()*8);
-  for(let stem=0;stem<31;stem++){
-    const side=stem%2 ? -1 : 1;
-    const x=side*(5+rand()*16),z=12+rand()*6;
-    const color=['#eac574','#e18e76','#b2bb6e'][stem%3];
-    for(let flower=0;flower<3;flower++){
-      const fx=x+(rand()-.5)*.48,fz=z+(rand()-.5)*.46,h=.16+rand()*.15;
-      col('#53814c',fx,h*.5,fz,.022,h); orb(color,fx,h,fz,.09,.066,.08);
+  for(let hill=0;hill<13;hill++) orb(['#849581','#91a28c','#9aab9a'][hill%3],-53+hill*8,-4,-40-rand()*11,13+rand()*7,8+rand()*8,11+rand()*8);
+  const beds=[[-7,4,1.3],[-5.9,9.9,1.6],[5.1,10.4,1.3],[9.2,5,1],[-8.1,-4.5,1.7],[7,-5.5,1.4],[4.6,-10.6,1.2],[-14.5,2.4,1.2],[15.7,3.1,1.3],[8,14,1.7],[-10.5,13.9,1.9]];
+  for(const [x,z,radius] of beds){
+    kit.flat('#7f8e66',x,z,radius,radius*.62,.015);
+    for(let sprig=0;sprig<17;sprig++){
+      const angle=rand()*Math.PI*2,distance=radius*Math.sqrt(rand())*.95;
+      const fx=x+Math.cos(angle)*distance,fz=z+Math.sin(angle)*distance*.60,h=.16+rand()*.27;
+      const leaf=orb(['#566b49','#687d53','#899b62'][sprig%3],fx,h*.29,fz,.18,h*.60,.12);
+      leaf.rotation.z=(rand()-.5)*1.2;leaf.rotation.y=angle;
+      if(sprig%2===0){
+        const color=['#e5bc73','#cc927e','#f2dfbd','#a89aae'][sprig%4===0?sprig/4%4:3];
+        col('#60764e',fx,h*.55,fz,.021,h);
+        orb(color,fx,h,fz,.09,.071,.09);
+      }
     }
   }
 }
