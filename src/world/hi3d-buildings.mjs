@@ -1,4 +1,5 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import {mountDisplay} from '../models/hi3d-mount-display.mjs';
 
 export function createBuildings(scene,kit){
   const {box,shadow,beam,label,col,orb,wood,trim,blocks}=kit;
@@ -53,13 +54,14 @@ export function createBuildings(scene,kit){
       const panel=box(strip%2 ? accent : '#f0d5a0',-1.55+strip*.345,2.78,0,.345,.07,1.9,group); panel.rotation.x=.23;
       box(strip%2 ? accent : '#f0d5a0',-1.55+strip*.345,2.51,.89,.344,.27,.07,group);
     }
+    const goods=new THREE.Group();group.add(goods);
     for(let count=0;count<10;count++){
       const xpos=-1.24+(count%5)*.62;
       const depth=-.22+Math.floor(count/5)*.52;
       if(wares==='ketupat'){
-        const parcel=box(count%3?'#91ae5d':'#517f4d',xpos,1.64,depth,.29,.29,.29,group); parcel.rotation.set(.12,.28,.77);
-        box('#cccd78',xpos,1.64,depth+.175,.075,.32,.022,group).rotation.z=.77;
-        box('#c3c881',xpos,1.64,depth+.18,.26,.045,.022,group).rotation.z=.77;
+        const parcel=box(count%3?'#91ae5d':'#517f4d',xpos,1.64,depth,.29,.29,.29,goods); parcel.rotation.set(.12,.28,.77);
+        box('#cccd78',xpos,1.64,depth+.175,.075,.32,.022,goods).rotation.z=.77;
+        box('#c3c881',xpos,1.64,depth+.18,.26,.045,.022,goods).rotation.z=.77;
       }else if(wares==='angpau'){
         box('#b83237',xpos,1.54,depth,.30,.035,.43,group).rotation.y=.18;
         box('#ffcf73',xpos,1.565,depth,.085,.012,.095,group).rotation.y=.75;
@@ -71,6 +73,7 @@ export function createBuildings(scene,kit){
         }
       }
     }
+    if(wares==='ketupat')mountDisplay(group,'ketupat',{size:[.83,1.07,.58],at:[-.25,1.49,.44],replace:[goods]});
     blocks.push([x-1.75,x+1.75,z-.94,z+1]);
   }
   return {house,stall};

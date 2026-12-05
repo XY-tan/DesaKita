@@ -8,4 +8,6 @@ export const modelFactories={
   lantern:()=>import('./exhibits/hi3d-lantern-model.mjs'),
   murukku:()=>import('./exhibits/hi3d-murukku-model.mjs'),
   lion:()=>import('./exhibits/hi3d-lion-model.mjs'),
+  mandarin:()=>import('./exhibits/hi3d-market-model.mjs').then(({buildMandarin})=>({buildModel:buildMandarin})),
+  ornament:()=>import('./exhibits/hi3d-market-model.mjs').then(({buildOrnament})=>({buildModel:buildOrnament})),
 };

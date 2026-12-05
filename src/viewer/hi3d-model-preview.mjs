@@ -37,7 +37,7 @@ export function mountPreview(canvas,id,model){
   rig.scale.setScalar(scale);rig.position.copy(center).multiplyScalar(-scale);
   const radius=extent*scale/2;
   const camera=new THREE.PerspectiveCamera(37,1,.05,100);
-  let yaw=-.4, pitch=id==='kolam'?1.05:({'congkak':.73,'murukku':.73,'lion':.73}[id]??.23), drag=null;
+  let yaw=-.4, pitch=({kolam:1.05,congkak:1.05,murukku:.73,lion:.23,wau:.06,ketupat:.05,ornament:.05,mandarin:.38}[id]??.23), drag=null;
   const output=canvas.getContext('2d');
   function paint(){
     const bounds=canvas.getBoundingClientRect(); if(!bounds.width||!bounds.height)return;

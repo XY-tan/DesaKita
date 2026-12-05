@@ -18,6 +18,14 @@
 .primary:disabled:hover{background:var(--gold)}
 .load-note{position:absolute;z-index:5;left:50%;top:18px;transform:translateX(-50%);padding:8px 14px;background:#101e19;color:#ffe9c1;border-radius:8px;text-align:center;font-size:13px;max-width:95%}
 .markers{position:absolute;inset:0;pointer-events:none;z-index:1}
+.avatar-picker{position:absolute;top:16px;right:clamp(10px,2vw,24px);z-index:3;padding:8px 10px;border:1px solid #b1ad78;border-radius:12px;background:#172c24f5;box-shadow:0 4px 16px #10201750}
+.avatar-label{display:block;margin:0 0 5px 2px;color:var(--gold);font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+.avatar-choices{display:flex;gap:4px}
+.avatar-choices button{min-height:36px;padding:4px 10px;border:1px solid #718372;border-radius:6px;background:#294035;color:var(--cream);font-size:12px;font-weight:700}
+.avatar-choices button:hover{border-color:var(--gold)}
+.avatar-choices button[aria-pressed="true"]{border-color:var(--gold);background:var(--gold);color:var(--ink)}
+.avatar-status{display:block;margin-top:5px;max-width:146px;font-size:10px;color:var(--cream)}
+.avatar-status:empty{margin:0}
 .marker{position:absolute;pointer-events:auto;transform:translate(-50%,-100%);display:flex;gap:6px;align-items:center;white-space:nowrap;padding:5px 9px 5px 5px;background:#192c24ef;border:1px solid #e9d6a782;border-radius:20px;font-size:11px;font-weight:750;box-shadow:0 3px 12px #17261e70}
 .marker .disc,.stop .disc{display:grid;place-items:center;background:var(--accent);color:#1d2920;border-radius:50%;width:20px;height:20px;font-size:13px}
 .marker:hover{border-color:#fff8e1;background:#274333}
@@ -37,7 +45,7 @@ kbd{border:1px solid #849382;border-radius:4px;background:#12251de8;display:inli
 .trail-title{min-width:143px}
 .trail-title span,.overline{font-size:9px;font-weight:800;letter-spacing:.21em;color:var(--gold)}
 .trail h2{font:500 22px/1.1 var(--serif);margin:5px 0 0}
-.stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
 .stop{display:flex;align-items:center;gap:9px;text-align:left;padding:9px;border:1px solid var(--line);border-radius:8px;background:#203228;min-height:54px}
 .stop:hover,.stop:focus-visible{background:#2d4234;border-color:#b6a16d}
 .stop .disc{width:27px;height:27px;flex:none}

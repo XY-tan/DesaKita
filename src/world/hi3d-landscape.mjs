@@ -70,7 +70,7 @@ export function buildLandscape(kit,scene){
     }
   }
   for(const [x,z,height] of [[-17,15,5.9],[-16,-4,5.6],[16,1,6.2],[18,13,6.4],[8,-14,6.9],[-8,-14,6.4],[-20,0,6.5],[21,-7,5.8],[-5,14,5.4]]) palm(x,z,height);
-  for(const [x,z,height] of [[-17,1,3.6],[4,-11,3.7],[-6,-10,3.2],[18,-4,3.8],[-18,16,3.8],[8,15,3],[17,15,3.6],[-8,13,3.4]]) tree(x,z,height);
+  for(const [x,z,height] of [[-17,1,3.6],[4,-11,3.7],[-6,-10,3.2],[18,-4,3.8],[-18,16,3.8],[8,15,3],[17,15,3.6],[-7.85,10,3.1]]) tree(x,z,height);
   for(let border=0;border<37;border++){
     const span=border%3;
     const x=span===0 ? -24-rand()*11 : span===1 ? 23+rand()*10 : -25+rand()*48;

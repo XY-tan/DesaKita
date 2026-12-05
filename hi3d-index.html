@@ -22,6 +22,14 @@
     <section class="viewport" aria-label="Interactive 3D heritage village">
       <canvas id="world" aria-label="3D view of Kampung Kita" tabindex="0"></canvas>
       <div id="markers" class="markers" aria-label="Village destinations"></div>
+      <div id="avatar-picker" class="avatar-picker" role="group" aria-label="Choose your avatar" hidden>
+        <span class="avatar-label">Your avatar</span>
+        <div class="avatar-choices">
+          <button type="button" data-avatar="male" aria-pressed="false">Male</button>
+          <button type="button" data-avatar="female" aria-pressed="false">Female</button>
+        </div>
+        <span id="avatar-status" class="avatar-status" role="status"></span>
+      </div>
       <div id="intro" class="intro">
         <div class="eyebrow"><span></span> EDISI 01 <i></i> A HERITAGE TRAIL</div>
         <h1>Kampung<br><em>Kita.</em></h1>

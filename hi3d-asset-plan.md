@@ -1,16 +1,20 @@
 # 3D asset plan
 
-In-world assets stay lightweight. The congkak table uses a smaller GLB made from the same source as its detailed inspection model; other in-world exhibits use illustrations. Detailed GLBs load only when inspected. To add a photo-based preview, put a self-contained GLB in `assets/exhibits/` and map its exhibit ID in `src/models/hi3d-photo-exhibits.mjs`. Keep the illustration as a fallback and add credit for the source reference.
+In-world assets stay lightweight. The congkak table, lion stage, kite workshop, ketupat stall, and Lantern Market load smaller copies of their photo-based models. Detailed GLBs load only on inspection. To add a photo-based preview, put a self-contained GLB in `assets/exhibits/` and map its exhibit ID in `src/models/hi3d-photo-exhibits.mjs`. Keep the illustration as a fallback and add credit for the source reference.
 
 | Detail preview | Visual reference | Notes |
 | --- | --- | --- |
-| Congkak board | Photo supplied by the project team, iStock image 1167042247 | Reference is not bundled. Verify photo rights before public release. |
+| Congkak board | Photo supplied by the project team, empty wood board (TYBG01408-1) | Added four guli in each of the fourteen small pits. The two end stores are empty for the starting arrangement. |
 | Kolam | Photo supplied by the project team, multicolored floor design with a brass lamp | Photo-based reconstruction, not a measured scan. |
-| Lion dance costume | Photo supplied by the project team, red and gold costume | Static inspection model; separate animated courtyard performance. |
+| Lion dance costume | Photo supplied by the project team, white fur and red scalloped body | The detailed costume also appears on the stage; stage movement animates the whole model, not a rigged head. |
+| Wau bulan | Photo supplied by the project team, iStock image 493071215 | Uses the existing kite workshop and flying activity. |
+| Ketupat | Photo supplied by the project team, bunch of green woven parcels | Displayed at the Malay food stall. |
+| Mandarin oranges | Photo supplied by the project team, whole fruit and peeled segments | Inspectable Lantern Market display. |
+| Firecracker ornament | Photo supplied by the project team, red-and-gold hanging decoration | Inert festival prop, with no ignition or effects. |
 
 | Order | Assets | Why |
 | --- | --- | --- |
-| Next | Wau bulan, batik sample, ketupat, murukku, red lantern, ang pau | Use a documented photo for each. Keep the current preview clearly labeled as illustrated until its replacement is ready. |
+| Next | Batik sample, murukku, red lantern, ang pau | Use a documented photo for each. Keep the current preview clearly labeled as illustrated until its replacement is ready. |
 | Later | Standalone buildings, props and characters as needed | Replace visual meshes independently of gameplay collision. New avatars or movable performers need their own animation checks. |
 
 ## Acceptance for the first asset PR
