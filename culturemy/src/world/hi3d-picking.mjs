@@ -1,0 +1,22 @@
+import * as THREE from '../../vendor/three.module.min.js';
+
+export function createPicking(canvas,camera,state,points,faceGeo){
+  const projected=new THREE.Vector3();
+  function marker(stop){
+    if(stop.y!==undefined)projected.set(stop.x,stop.y,stop.z);
+    else projected.set(state.playing?stop.x:stop.signX, state.playing?2.16:4.8, state.playing?stop.z:stop.signZ);
+    projected.project(camera);
+    return {x:(projected.x*.5+.5)*100,y:(.5-projected.y*.5)*100,visible:projected.z<1&&Math.abs(projected.x)<.94&&Math.abs(projected.y)<.92};
+  }
+  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+  const hitboxes=points.map(point=>{
+    const radius=point.id==='kolam'?1.65:point.id==='lion'?.92:.50;
+    const proxy=new THREE.Mesh(faceGeo); proxy.position.set(point.x,point.y-(point.id==='lion'?.59:.22),point.z);
+    proxy.scale.set(radius,point.id==='kolam'?.45:radius,radius);proxy.updateMatrixWorld();proxy.userData.exhibit=point;return proxy;
+  });
+  function pick(x,y){
+    const rect=canvas.getBoundingClientRect();pointer.set((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);
+    return ray.intersectObjects(hitboxes).find(hit=>Math.hypot(hit.object.position.x-state.x,hit.object.position.z-state.z)<8)?.object.userData.exhibit;
+  }
+  return {marker,pick};
+}

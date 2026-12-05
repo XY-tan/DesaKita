@@ -1,0 +1,43 @@
+import * as THREE from '../../vendor/three.module.min.js';
+
+import {stops,points} from '../content/hi3d-trail.mjs';
+import {buildVillage} from './hi3d-village.mjs';
+import {spawnCharacters} from './hi3d-characters.mjs';
+import {createCameraRig} from './hi3d-camera.mjs';
+import {createPicking} from './hi3d-picking.mjs';
+import {movePlayer,posePlayer} from './hi3d-player-motion.mjs';
+
+export function createWorld(canvas) {
+  const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#9ac7b0');
+  scene.fog = new THREE.Fog('#accbbb', 45, 100);
+  const camera = new THREE.PerspectiveCamera(48, 1, .15, 160);
+  scene.add(new THREE.HemisphereLight('#fff5dc', '#6b8b6a', 2.03));
+  const sun = new THREE.DirectionalLight('#ffe5ad', 2.1);
+  sun.position.set(-19,30,10);
+  scene.add(sun);
+  const {kit,lion,lionHead,flags,lanterns}=buildVillage(scene);
+  const {hosts,player,playerShadow}=spawnCharacters(scene,kit,stops);
+  const state={x:0,z:5.7,angle:.22,playing:false,showTime:0,showing:false,elapsed:0};
+  const {positionCamera,snap}=createCameraRig(camera,state);
+  const {marker,pick}=createPicking(canvas,camera,state,points,kit.faceGeo);
+  function resize(){ const rect=canvas.getBoundingClientRect(); if(!rect.width || !rect.height) return; renderer.setSize(rect.width,rect.height,false); camera.aspect=rect.width/rect.height; camera.updateProjectionMatrix(); }
+  function place(x,z){state.x=x;state.z=z;state.angle=.22;snap();}
+  function update(dt,keys){
+    state.elapsed+=dt;
+    const {stepX,stepZ}=movePlayer(state,dt,keys,kit.blocks);
+    posePlayer(state,player,playerShadow,stepX,stepZ);
+    flags.forEach((flag,index)=>flag.rotation.x=Math.sin(index*.57+state.elapsed*2)*.23);
+    lanterns.forEach((lamp,index)=>lamp.rotation.z=Math.sin(state.elapsed*1.65+index*.41)*.075);
+    hosts.forEach((host,index)=>{host.arms[1].rotation.x=-.12+Math.sin(state.elapsed*1.8+index)*.16;});
+    if(state.showing){state.showTime+=dt;if(state.showTime>8) state.showing=false;}
+    const bounce=state.showing ? Math.abs(Math.sin(state.showTime*7.5))*.33 : Math.sin(state.elapsed*2)*.032;
+    lion.position.y=.59+bounce; lionHead.rotation.z=Math.sin(state.elapsed*(state.showing?5.2:1.6))*(state.showing?.28:.065); lion.rotation.y=Math.sin(state.elapsed*(state.showing?2.5:1.3))*(state.showing?.58:.06);
+    positionCamera(dt); renderer.render(scene,camera);
+  }
+  resize(); update(0,new Set());
+  return {state,resize,update,marker,place,pick};
+}

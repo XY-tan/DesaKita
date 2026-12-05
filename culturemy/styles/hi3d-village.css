@@ -1,0 +1,47 @@
+.viewport{position:relative;isolation:isolate;height:clamp(490px,calc(100dvh - 180px),850px);overflow:hidden;background:#476c62}
+.viewport::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(0deg,#0c201883,transparent 23%),linear-gradient(90deg,#0d231cc9 0%,#102a2199 15%,#102a2130 34%,transparent 53%);transition:opacity .35s}
+.viewport.playing::after{opacity:.33}
+#world{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+.intro{z-index:2;position:absolute;left:clamp(24px,6vw,105px);top:46%;transform:translateY(-50%);max-width:330px;text-shadow:0 2px 22px #112c25a0;pointer-events:none;transition:opacity .28s,transform .28s}
+.intro.dismissed{opacity:0;visibility:hidden;transform:translateY(-44%)}
+.intro button{pointer-events:auto}
+.eyebrow{font-size:10px;letter-spacing:.22em;color:#ffdea1;font-weight:750;display:flex;align-items:center;gap:8px;white-space:normal}
+.eyebrow span{background:#f4c976;width:20px;height:1px}
+.eyebrow i{width:3px;height:3px;border-radius:50%;background:#f4c976}
+.intro h1{margin:16px 0 12px;font:500 clamp(60px,7.3vw,115px)/.83 var(--serif);letter-spacing:-.075em}
+.intro h1 em{font-weight:400;color:#ffd582}
+.intro p{max-width:270px;margin:22px 0;color:#fff1d8;font-size:14px;line-height:1.65}
+.primary{background:var(--gold);border:1px solid transparent;color:#19271b;padding:11px 15px;border-radius:6px;font-weight:800}
+.primary span{margin-left:20px}
+.primary:hover{background:#ffda90}
+.primary:disabled:hover{background:var(--gold)}
+.load-note{position:absolute;z-index:5;left:50%;top:18px;transform:translateX(-50%);padding:8px 14px;background:#101e19;color:#ffe9c1;border-radius:8px;text-align:center;font-size:13px;max-width:95%}
+.markers{position:absolute;inset:0;pointer-events:none;z-index:1}
+.marker{position:absolute;pointer-events:auto;transform:translate(-50%,-100%);display:flex;gap:6px;align-items:center;white-space:nowrap;padding:5px 9px 5px 5px;background:#192c24ef;border:1px solid #e9d6a782;border-radius:20px;font-size:11px;font-weight:750;box-shadow:0 3px 12px #17261e70}
+.marker .disc,.stop .disc{display:grid;place-items:center;background:var(--accent);color:#1d2920;border-radius:50%;width:20px;height:20px;font-size:13px}
+.marker:hover{border-color:#fff8e1;background:#274333}
+.marker[hidden]{display:none}
+.hint{position:absolute;bottom:19px;left:24px;z-index:1;display:flex;align-items:center;gap:5px;color:#fff3dc;font-size:11px}
+.hint span{margin:0 4px;width:4px;height:4px;border-radius:50%;background:#e8cc89}
+kbd{border:1px solid #849382;border-radius:4px;background:#12251de8;display:inline-grid;place-items:center;min-width:20px;height:22px;font:700 11px system-ui}
+.world-tools{position:absolute;right:20px;bottom:17px;display:flex;gap:7px;z-index:2}
+.world-tools button,.touch button{width:38px;height:38px;border-radius:8px;border:1px solid #829178;background:#172c24eb;font-size:21px;line-height:1}
+.nearby{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:2}
+.nearby button{padding:6px 11px;background:#152821f5;border:1px solid var(--gold);border-radius:12px;white-space:nowrap;font-size:13px}
+.nearby kbd{margin-right:6px}
+.touch{display:none}
+.toast{position:absolute;z-index:4;bottom:64px;right:20px;max-width:calc(100% - 40px);color:#241e11;background:#f6d993;border-radius:8px;padding:0;font-size:13px}
+.toast:not(:empty){padding:9px 13px}
+.trail{min-height:108px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;padding:16px clamp(16px,4vw,65px);border-top:1px solid #4a5b43;background:var(--ink)}
+.trail-title{min-width:143px}
+.trail-title span,.overline{font-size:9px;font-weight:800;letter-spacing:.21em;color:var(--gold)}
+.trail h2{font:500 22px/1.1 var(--serif);margin:5px 0 0}
+.stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stop{display:flex;align-items:center;gap:9px;text-align:left;padding:9px;border:1px solid var(--line);border-radius:8px;background:#203228;min-height:54px}
+.stop:hover,.stop:focus-visible{background:#2d4234;border-color:#b6a16d}
+.stop .disc{width:27px;height:27px;flex:none}
+.stop strong,.stop small{display:block}
+.stop strong{font-size:12px;line-height:1.2}
+.stop small{font-size:10px;color:var(--muted);margin-top:3px}
+.stop .done{color:#a9d29e}
