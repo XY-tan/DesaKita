@@ -14,12 +14,13 @@ export async function loadExhibit(id){
   if(asset){
     try{
       const scene=await loadExhibitGLB(asset.file);
-      scene.rotation.set(...(asset.rotation??[0,0,0]));
+      scene.rotation.set(...(asset.rotation??asset.orientation??[0,0,0]));
       return {model:scene,detail:'photo',credit:asset.credit};
     }catch(error){
       console.warn(`Could not load detailed exhibit: ${id}`,error);
     }
   }
+  if(!modelFactories[id])throw Error('Detailed preview unavailable');
   const {buildModel}=await modelFactories[id]();
   return {model:buildModel(),detail:asset?'fallback':'illustrated'};
 }

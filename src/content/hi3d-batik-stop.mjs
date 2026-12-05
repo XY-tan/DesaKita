@@ -1,4 +1,4 @@
-export const stop={...{id:'batik', name:'Batik & Wau', place:'Balai Seni', icon:'✿', accent:'#f2bc73', x:-11,z:-3, host:'Kak Aina', signX:-12,signZ:-6},intro:'Kak Aina, a Malay Malaysian maker, has set out a cloth sample and a wau. Pick one to take a closer look.'};
+export const stop={...{id:'batik', name:'Batik & Wau', place:'Balai Seni', icon:'✿', accent:'#f2bc73', x:-11,z:-3, host:'Encik Azlan', signX:-12,signZ:-6},intro:'Encik Azlan, a Malay Malaysian maker, has set out a cloth sample and a wau. Pick one to take a closer look.'};
 
 export const exhibits={
   batik:{name:'Batik canting',kind:'TEXTILE CRAFT',description:'In hand-drawn batik, a tool called a canting lays hot wax onto cloth. The wax keeps dye from spreading across the lines, letting the maker color different parts of a motif.',source:['Kraftangan Malaysia','https://kraftangan.gov.my/en/services/download/pdf/jenis-tekstil/152-malaysian-batik/file#page=3'],action:'Paint batik'},

@@ -1,4 +1,5 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import {mountDisplay} from '../models/hi3d-mount-display.mjs';
 
 export function buildLionStage(scene,kit,lantern){
   const {box,beam,label,soft,blocks}=kit;
@@ -31,5 +32,6 @@ export function buildLionStage(scene,kit,lantern){
     soft('#fff4d1',side*.42,.174,.675,.042,.043,.027,lionHead);
   }
   soft('#e79f4b',0,-.09,.59,.32,.21,.19,lionHead);
+  mountDisplay(lion,'lion',{size:[2.8,2.35,2.9],replace:[...lion.children]});
   return {lion,lionHead};
 }

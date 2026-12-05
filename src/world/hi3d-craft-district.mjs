@@ -1,6 +1,5 @@
 import * as THREE from '../../vendor/three.module.min.js';
-import {loadExhibitGLB} from '../models/hi3d-load-exhibit.mjs';
-import {photoExhibits} from '../models/hi3d-photo-exhibits.mjs';
+import {mountDisplay} from '../models/hi3d-mount-display.mjs';
 
 export function buildCraftDisplays(kit,scene){
   const {box,beam,soft,shape,trim,wood,blocks}=kit;
@@ -15,11 +14,13 @@ export function buildCraftDisplays(kit,scene){
     }
   }
   const kiteX=-10.03,kiteZ=-4.97;
+  const kiteArt=new THREE.Group();scene.add(kiteArt);
   const kiteOutline=new THREE.Shape();kiteOutline.moveTo(0,.82);kiteOutline.quadraticCurveTo(-.54,.63,-1,.48);kiteOutline.quadraticCurveTo(-.79,.05,0,.20);kiteOutline.quadraticCurveTo(.79,.05,1,.48);kiteOutline.quadraticCurveTo(.54,.63,0,.82);
   const tail=new THREE.Shape();tail.moveTo(0,.21);tail.quadraticCurveTo(.27,-.22,.68,-.15);tail.quadraticCurveTo(.47,-.69,0,-.78);tail.quadraticCurveTo(-.47,-.69,-.68,-.15);tail.quadraticCurveTo(-.27,-.22,0,.21);
-  for(const [outline,color] of [[kiteOutline,'#ba5946'],[tail,'#dcb461']])shape(new THREE.ShapeGeometry(outline,20),color,kiteX,1.96,kiteZ,1,1,1);
-  beam(trim,[kiteX,1.15,kiteZ+.035],[kiteX,2.87,kiteZ+.035],.045);
-  for(const side of [-1,1])for(let dot=0;dot<5;dot++)soft(trim,kiteX+side*(.17+dot*.155),2.48-dot*.014,kiteZ+.025,.042,.042,.021);
+  for(const [outline,color] of [[kiteOutline,'#ba5946'],[tail,'#dcb461']])shape(new THREE.ShapeGeometry(outline,20),color,kiteX,1.96,kiteZ,1,1,1,kiteArt);
+  beam(trim,[kiteX,1.15,kiteZ+.035],[kiteX,2.87,kiteZ+.035],.045,kiteArt);
+  for(const side of [-1,1])for(let dot=0;dot<5;dot++)soft(trim,kiteX+side*(.17+dot*.155),2.48-dot*.014,kiteZ+.025,.042,.042,.021,kiteArt);
+  mountDisplay(scene,'wau',{size:[2,1.85,.8],at:[kiteX,1.12,kiteZ],replace:[kiteArt]});
   for(const side of [-1,1]) box(wood,1.76+side*.47,.52,-11.8,.14,1.04,.44);
   box('#a1774e',1.76,1.075,-11.8,1.58,.15,.80);
   const board=new THREE.Group();
@@ -30,15 +31,7 @@ export function buildCraftDisplays(kit,scene){
     soft('#503c2c',(pit-3)*.177,.125,side*.118,.066,.031,.07,illustration);
     soft('#e0c082',-.02+(pit-3)*.177,.146,side*.109,.025,.027,.025,illustration);
   }
-  loadExhibitGLB(photoExhibits.congkak.villageFile).then(model=>{
-    const bounds=new THREE.Box3().setFromObject(model);
-    const size=bounds.getSize(new THREE.Vector3()), center=bounds.getCenter(new THREE.Vector3());
-    const scale=Math.min(1.52/size.x,.70/size.z);
-    if(!Number.isFinite(scale)||scale<=0)return;
-    const mount=new THREE.Group();mount.scale.setScalar(scale);
-    mount.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-    mount.add(model);board.add(mount);board.remove(illustration);
-  }).catch(error=>console.warn('Could not load village congkak board',error));
+  mountDisplay(board,'congkak',{size:[1.52,.24,.70],replace:[illustration]});
   blocks.push([-14.48,-12.58,-4.92,-4.54],[-11.08,-9,-5.23,-4.78],[.96,2.56,-12.22,-11.38]);
 }
 

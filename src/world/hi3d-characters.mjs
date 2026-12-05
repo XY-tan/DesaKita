@@ -33,7 +33,7 @@ export function spawnCharacters(scene,kit,stops){
     for(const side of [-1,1]) soft('#2c211b',side*.084,1.56,.221,.024,.024,.017,group);
     return {group,feet,arms};
   }
-  const looks=[['#a8674d','#39806d','#416359','#392f28','tudung'],['#9d6146','#b77243','#634c44','#3f3532','songkok'],['#8b5442','#aa5489','#7b3f69','#392922','sari'],['#d39469','#b84e45','#534b40','#362721','jacket'],['#986046','#cb8d56','#59483a','#352926','jacket']];
+  const looks=[['#a8674d','#39806d','#416359','#392f28','tudung'],['#9d6146','#b77243','#634c44','#3f3532','songkok'],['#8b5442','#aa5489','#7b3f69','#392922','sari'],['#d39469','#b84e45','#534b40','#362721','jacket'],['#986046','#cb8d56','#59483a','#352926','jacket'],['#c88962','#c33c42','#4b3840','#352822','jacket']];
   const hosts=stops.map((stop,index)=>{
     flat(stop.accent,stop.x,stop.z,.65,.65,.05);
     const visitor=character(stop.x,stop.z,looks[index]); visitor.group.rotation.y=stop.x*.04; return visitor;

@@ -15,7 +15,7 @@
 .trail{display:block;padding:10px 12px}
 .trail-title{display:flex;gap:12px;align-items:center;margin-bottom:8px}
 .trail h2{margin:0}
-.stops{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.stops{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .stop{flex-direction:column;text-align:center;justify-content:center;padding:5px 2px;min-height:60px}
 .stop strong{font-size:9px}
 .stop .disc{width:21px;height:21px}

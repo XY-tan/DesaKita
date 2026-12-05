@@ -5,7 +5,9 @@ import {workshops} from '../src/activities/hi3d-activities.mjs';
 import {sow} from '../src/activities/hi3d-congkak-rules.mjs';
 import {modelFactories} from '../src/models/hi3d-exhibit-models.mjs';
 import {createPassport,passportKey,stampLabels} from '../src/state/hi3d-passport.mjs';
-import {canWalk,movePlayer} from '../src/world/hi3d-player-motion.mjs';
+import {canWalk,movePlayer,posePlayer,walkCycleDistance} from '../src/world/hi3d-player-motion.mjs';
+import {hostDesigns} from '../src/world/hi3d-host-appearance.mjs';
+import {avatarKey,createAvatarPreference} from '../src/state/hi3d-avatar-preference.mjs';
 
 test('each exhibit has a unique marker, matching stop, and model module',async()=>{
   assert.equal(new Set(stops.map(stop=>stop.id)).size,stops.length);
@@ -44,6 +46,20 @@ test('passport is usable when browser storage is unavailable or contains invalid
   }
 });
 
+test('avatar preference remembers valid choices without changing the passport',()=>{
+  const values=new Map([[passportKey,'["congkak"]'],[avatarKey,'constructor']]);
+  const storage=()=>({getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)});
+  const preference=createAvatarPreference(storage);
+  assert.equal(preference.selected,'male');
+  preference.select('female');
+  preference.select('toString');
+  assert.equal(createAvatarPreference(storage).selected,'female');
+  assert.equal(values.get(passportKey),'["congkak"]');
+  const unavailable=createAvatarPreference(()=>{throw Error('unavailable');});
+  unavailable.select('female');
+  assert.equal(unavailable.selected,'female');
+});
+
 test('congkak sowing returns a new board and preserves all 56 seeds',()=>{
   const board=Object.freeze(Array.from({length:16},(_,index)=>index%8===7?0:4));
   const turn=sow(board,3,0);
@@ -60,4 +76,21 @@ test('player movement is collision-limited and works without rendering',()=>{
   assert.equal(canWalk(blocks,0,-1.5),false);
   for(let frame=0;frame<30;frame++)movePlayer(player,1/60,forward,blocks);
   assert.ok(player.z<0&&player.z>=-.74);
+});
+
+test('the gait follows distance traveled and returns to idle when blocked',()=>{
+  const state={x:0,z:0,walkPhase:0,walkWeight:0};
+  const avatar={group:{rotation:{y:0},position:{set(){}}},feet:[],arms:[]};
+  const shadow={position:{set(){}}};
+  posePlayer(state,avatar,shadow,.2,0,walkCycleDistance/4);
+  assert.equal(state.walkPhase,.25);
+  assert.ok(state.walkWeight>.9);
+  posePlayer(state,avatar,shadow,.4,0,0);
+  assert.equal(state.walkPhase,.25);
+  assert.ok(state.walkWeight<.01);
+});
+
+test('the six host stops share three specific character designs',()=>{
+  assert.deepEqual(Object.keys(hostDesigns).sort(),stops.map(stop=>stop.id).sort());
+  for(const design of ['malay','chinese','indian'])assert.equal(Object.values(hostDesigns).filter(value=>value===design).length,2);
 });
