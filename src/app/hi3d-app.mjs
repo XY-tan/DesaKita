@@ -22,7 +22,7 @@ export function mountApp(){
   let avatarRequest=0;
   let game=null;
   const panels=createPanels({canvas,passport,stamp,pauseInput:()=>controls.clear(),performLionDance});
-  const trail=createTrailUI({passport,visit,inspect:panels.showExhibit,meet:panels.showStop});
+  const trail=createTrailUI({passport,visit,inspect:panels.showExhibit,meet:panels.showStop,enterHome});
   const controls=bindControls(canvas,{
     active:()=>Boolean(game)&&!panels.open&&!loop.hidden,
     start,
@@ -39,6 +39,19 @@ export function mountApp(){
     if(!game)return;
     game.state.playing=true;get('intro').classList.add('dismissed');viewport.classList.add('playing');
     if(focus)canvas.focus({preventScroll:true});
+  }
+  function enterHome(){
+    if(!game)return;
+    start(true);villageMap.open=false;game.enterHome();
+    viewport.classList.add('inside');
+    get('enter-house').hidden=true;get('exit-house').hidden=false;get('interior-title').hidden=false;
+    renderNow();trail.notify('Welcome home. Explore the living room with WASD or the arrow keys.');
+  }
+  function exitHome(){
+    if(!game||!game.state.inside)return;
+    game.exitHome();viewport.classList.remove('inside');
+    get('enter-house').hidden=false;get('exit-house').hidden=true;get('interior-title').hidden=true;
+    renderNow();trail.notify('Back outside at the village house.');
   }
   function renderWorld(dt,keys){
     game.update(dt,keys);trail.update(game);
@@ -65,7 +78,7 @@ export function mountApp(){
     }
   }
   function visit(stop){
-    if(game){start();game.place(...(stop.arrival??[stop.x,stop.z+1.6]));renderNow();}
+    if(game){if(game.state.inside)exitHome();start();game.place(...(stop.arrival??[stop.x,stop.z+1.6]));renderNow();}
     const items=nearbyExhibits[stop.id];
     if(items.length===1)panels.showExhibit(items[0],stop.id);else panels.showStop(stop);
   }
@@ -75,7 +88,7 @@ export function mountApp(){
     trail.notify(passport.size===Object.keys(stampLabels).length?'All four passport stamps earned!':`Passport stamp: ${stampLabels[id]}`);
   }
   function performLionDance(){
-    if(game){start();game.place(stage.x,stage.viewZ);game.state.showTime=0;game.state.showing=true;renderNow();trail.notify('Lion dance performance • Lantern Courtyard');}
+    if(game){if(game.state.inside)exitHome();start();game.place(stage.x,stage.viewZ);game.state.showTime=0;game.state.showing=true;renderNow();trail.notify('Lion dance performance • Lantern Courtyard');}
     else trail.notify('The 3D performance requires WebGL.');
   }
 
@@ -84,21 +97,24 @@ export function mountApp(){
     else panels.showStop(stops[0]);
   };
   get('home').onclick=()=>{
-    if(game){start(true);game.place(entrance.x,entrance.z);renderNow();}
+    if(game){if(game.state.inside)exitHome();start(true);game.place(entrance.x,entrance.z);renderNow();}
     else trail.notify('Use the trail buttons to browse the village exhibits.');
   };
+  get('exit-house').onclick=exitHome;
+  get('enter-house').onclick=enterHome;
   get('rotate').onclick=()=>{if(game){start(true);game.turn(Math.PI/3);}};
   get('zoom-in').onclick=()=>{if(game){start(true);game.zoom(-.12);}};
   get('zoom-out').onclick=()=>{if(game){start(true);game.zoom(.12);}};
   avatarButtons.forEach(button=>{button.onclick=()=>chooseAvatar(button.dataset.avatar);});
   canvas.addEventListener('webglcontextlost',event=>{
     event.preventDefault();game=null;loop.stop();trail.loseWorld();loadNote.hidden=false;
-    avatarPicker.hidden=true;
+    avatarPicker.hidden=true;get('enter-house').hidden=true;get('exit-house').hidden=true;get('interior-title').hidden=true;
     loadNote.textContent='The 3D view stopped. Reload to restore it, or use the trail below to browse exhibits.';
   });
   trail.updatePassport();
   try{
     game=createWorld(canvas);loadNote.hidden=true;
+    get('enter-house').hidden=false;
     avatarPicker.hidden=false;
     chooseAvatar(avatarPreference.selected);
     const observer=new ResizeObserver(()=>{if(game){game.resize();renderNow();}});observer.observe(canvas);
