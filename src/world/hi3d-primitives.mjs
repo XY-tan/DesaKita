@@ -39,6 +39,7 @@ export function createPrimitives(scene){
     const texture = new THREE.CanvasTexture(art); texture.colorSpace=THREE.SRGBColorSpace;
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.3125),new THREE.MeshBasicMaterial({map:texture}));
     mesh.position.set(x,y,z); scene.add(mesh);
+    return mesh;
   }
 
   function flat(color,x,z,rx,rz,y=.015){ const mesh=shape(discGeo,color,x,y,z,rx,rz,1); mesh.rotation.x=-Math.PI/2; return mesh; }

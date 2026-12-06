@@ -6,6 +6,10 @@ export function clampCameraPitch(pitch){
   return THREE.MathUtils.clamp(pitch,.10,1.17);
 }
 
+export function clampCameraZoom(zoom){
+  return THREE.MathUtils.clamp(zoom,.68,2.2);
+}
+
 export function createCameraRig(camera,state){
   const target=new THREE.Vector3(), view=new THREE.Vector3();
   let snapped=true;
@@ -20,10 +24,11 @@ export function createCameraRig(camera,state){
       target.set(state.x-bearingX*lookAhead,1.55,state.z-bearingZ*lookAhead);
       view.set(target.x+bearingX*distance,target.y+radius*Math.sin(state.pitch),target.z+bearingZ*distance);
     }else if(camera.aspect<.83){
-      target.set(0,1,-1); view.set(8,42,66);
+      target.set(0,1,-1); view.set(8,47,71);
     }else{
-      target.set(-7,1,0); view.set(10,42,49);
+      target.set(-7.7,1,-1); view.set(10,50,60);
     }
+    view.sub(target).multiplyScalar(state.zoom??1).add(target);
     if(snapped){camera.position.copy(view);snapped=false;}else camera.position.lerp(view,1-Math.exp(-dt*8));
     camera.lookAt(target); camera.updateMatrixWorld();
   }

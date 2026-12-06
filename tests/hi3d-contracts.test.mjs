@@ -9,7 +9,7 @@ import {canWalk,canWalkInterior,movePlayer,posePlayer,walkCycleDistance} from '.
 import {buildHomeInterior,interiorEntrance} from '../src/world/hi3d-home-interior.mjs';
 import {hostDesigns} from '../src/world/hi3d-host-appearance.mjs';
 import {avatarKey,createAvatarPreference} from '../src/state/hi3d-avatar-preference.mjs';
-import {bridge,entrance,futureStalls,homeGarden,houseFootprint,housePoint,houses,riverCenter,stage,stalls} from '../src/world/hi3d-village-layout.mjs';
+import {bridge,entrance,futureStalls,homeGarden,houseFootprint,housePoint,houses,outerLots,outerPaths,riverCenter,riverDeck,stage,stalls,villageBounds} from '../src/world/hi3d-village-layout.mjs';
 import {clampCameraPitch,createCameraRig,defaultCameraPitch} from '../src/world/hi3d-camera.mjs';
 import {PerspectiveCamera,Scene} from '../vendor/three.module.min.js';
 
@@ -107,9 +107,21 @@ test('the entrance and stage are connected by a walkable bridge across the river
   assert.ok(houses.character.z>bridge.near&&houses.malay.z>bridge.near);
   assert.ok(houses.indian.z<bridge.far&&houses.chinese.z<bridge.far&&stage.z<houses.chinese.z);
   for(let z=entrance.z;z>=stage.viewZ;z-=.12)assert.ok(canWalk([],entrance.x,z));
-  for(const x of [-18,-8,8,18])assert.equal(canWalk([],x,riverCenter(x)),false);
+  for(const x of [-18,-7.5,8,18])assert.equal(canWalk([],x,riverCenter(x)),false);
   for(const {x,z} of futureStalls)assert.ok(canWalk([],x,z));
   for(const stop of stops)assert.ok(canWalk([],...(stop.arrival??[stop.x,stop.z+1.6])),stop.id);
+});
+
+test('outer lots flank their districts while the deck has no crossing into the river',()=>{
+  for(const [name,house] of Object.entries({malay:houses.malay,chinese:houses.chinese,indian:houses.indian,bicycle:houses.character})){
+    const {x,z,depth,width}=outerLots[name],halfSpan=(name==='bicycle'?width:depth)/2;
+    assert.ok(Math.sign(house.x)===Math.sign(x)&&Math.sign(house.z)===Math.sign(z),name);
+    assert.ok(Math.abs(x)-halfSpan>24.5&&Math.abs(x)+halfSpan<villageBounds.x,name);
+    for(const [startX,startZ] of outerPaths[name])assert.ok(canWalk([],startX,startZ),name);
+  }
+  for(let z=riverDeck.z+1.5;z>=riverDeck.z-1.35;z-=.08)assert.ok(canWalk([],riverDeck.x,z));
+  assert.equal(canWalk([],riverDeck.x,riverDeck.z-riverDeck.depth/2-.07),false);
+  assert.ok(stage.width>10&&stage.z-stage.depth/2>villageBounds.far);
 });
 
 test('camera pitch is bounded and tilting preserves the horizontal bearing',()=>{

@@ -6,6 +6,8 @@ You start at the Desa Kita entrance. Follow the central road and bridge to the p
 
 Beside **My house**, hens and chicks roam the yard. The small **kebun** on its right has leafy greens, chilli plants and scallions.
 
+Follow the brick-paved walk through the tiled entrance. On the southern riverbank, the timber shelter and walkable **Pangkalan** landing overlook two wooden boats. Paths at the edges lead to **Dapur Dodol** in the Malay section, the **Kopitiam** in the Chinese section, and **Gerai Tosai** in the Indian section. A parked bicycle sits on the outer lane beyond My house. The expanded Lion Dance stage has room for a drum, gong and cymbals; the new props are scenery, not new passport activities.
+
 Use **Your avatar** to switch between the two illustrated characters before or during a walk. The choice is remembered in this browser when storage is available. Switching changes the avatar's appearance without resetting your location or passport. The default outfits are part of their GLBs; a costume picker is not included. Avatar outfit assets are listed separately from the movement code in `src/content/hi3d-avatars.mjs`.
 
 Both default avatars have skeletal idle and walk cycles. The walk follows actual movement, so pushing against a wall or releasing the controls blends back to idle. The village hosts use three illustrated character designs matched to their existing workshop and market locations.

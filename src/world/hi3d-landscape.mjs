@@ -1,9 +1,9 @@
 import * as THREE from '../../vendor/three.module.min.js';
-import {bridge,entrance,housePoint,houses,riverCenter,riverHalfWidth,roadWidth,stage,villageBounds} from './hi3d-village-layout.mjs';
+import {bridge,entrance,housePoint,houses,outerPaths,riverCenter,riverDeck,riverHalfWidth,roadWidth,stage,villageBounds} from './hi3d-village-layout.mjs';
 
 export function buildGround(scene,kit){
   const {box,flat,rand,orb,col,beam,blocks,shape}=kit;
-  box('#acbaa1',0,-.52,0,158,.40,152);
+  box('#a0ac81',0,-.52,0,158,.40,152);
   function strip(color,low,high,lowY,highY){
     const vertices=[],indices=[];
     const rim=villageBounds.x+6;
@@ -19,16 +19,16 @@ export function buildGround(scene,kit){
   }
   const south=x=>riverCenter(x)+riverHalfWidth;
   const north=x=>riverCenter(x)-riverHalfWidth;
-  strip('#9db77f',()=>villageBounds.far-4,north,0,0);
-  strip('#98b47c',south,()=>villageBounds.near+4,0,0);
+  strip('#9caf76',()=>villageBounds.far-6,north,0,0);
+  strip('#92a96f',south,()=>villageBounds.near+5,0,0);
   strip('#9c9674',north,x=>north(x)+.44,0,-.25);
   strip('#a99d76',x=>south(x)-.44,south,-.25,0);
-  strip('#4f9f9e',north,south,-.116,-.116);
-  strip('#65babb',x=>north(x)+.48,x=>south(x)-.48,-.114,-.114);
-  strip('#77c8c2',x=>riverCenter(x)-.43,x=>riverCenter(x)+.54,-.112,-.112);
+  strip('#579a87',north,south,-.116,-.116);
+  strip('#65b5a8',x=>north(x)+.48,x=>south(x)-.48,-.114,-.114);
+  strip('#78c7bb',x=>riverCenter(x)-.53,x=>riverCenter(x)+.62,-.112,-.112);
   const ripples=[];
   for(let index=0;index<48;index++){
-    const x=(rand()-.5)*58,offset=(rand()-.5)*2.56;
+    const x=(rand()-.5)*(villageBounds.x+4)*2,offset=(rand()-.5)*2.56;
     if(Math.abs(x)<bridge.halfWidth+.55)continue;
     const line=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:index%3?'#c5ebe0':'#e3fbef',transparent:true,opacity:.5,depthWrite:false}));
     line.rotation.x=-Math.PI/2;line.scale.set(.35+rand()*.84,.030+rand()*.061,1);
@@ -48,12 +48,12 @@ export function buildGround(scene,kit){
     for(const y of [.44,.78])beam('#a16d49',[x,y,back],[x,y,front],.085);
     blocks.push([x-.08,x+.08,back,front]);
   }
-  const sand='#ddc7a4';
+  const sand='#d4b694';
   function path(x1,z1,x2,z2,width){
     box(sand,(x1+x2)/2,.004,(z1+z2)/2,width,.014,Math.hypot(x2-x1,z2-z1)).rotation.y=Math.atan2(x2-x1,z2-z1);
     for(const [x,z] of [[x1,z1],[x2,z2]])flat(sand,x,z,width/2,width/2,.011);
   }
-  for(const [start,end] of [[stage.z+3.5,bridge.far],[bridge.near,entrance.z+1.5]]){
+  for(const [start,end] of [[stage.z+stage.depth/2,bridge.far],[bridge.near,entrance.z+1.5]]){
     box(sand,0,.004,(start+end)/2,roadWidth,.014,end-start);
   }
   flat(sand,0,entrance.z+1.5,roadWidth/2,1.3,.011);
@@ -63,16 +63,18 @@ export function buildGround(scene,kit){
   }
   path(-18.5,-3.85,16.8,-3.85,1.65);
   path(2.1,17.9,14.3,17.9,1.65);
-  flat(sand,0,stage.z+2.85,5.5,2.78,.015);
+  for(const route of Object.values(outerPaths))for(let index=1;index<route.length;index++)path(...route[index-1],...route[index],1.72);
+  flat(sand,0,stage.viewZ-.48,7.8,2.67,.015);
   for(let index=0;index<112;index++){
     const x=(rand()-.5)*48,z=(rand()-.5)*55;
     if(Math.abs(x)<roadWidth/2+.5||Math.abs(z-riverCenter(x))<3.3||[17.9,-3.85,...Object.values(houses).map(house=>house.z)].some(pathZ=>Math.abs(z-pathZ)<1.6))continue;
     flat(index%2?'#94ae72':'#a6bd83',x,z,.35+rand()*.94,.26+rand()*.55,.007);
   }
   for(let index=0;index<70;index++){
-    const x=(rand()-.5)*59;
+    const x=(rand()-.5)*(villageBounds.x+5)*2;
     if(Math.abs(x)<bridge.halfWidth+.7)continue;
     const z=riverCenter(x)+(index%2?1:-1)*(2.10+rand()*.42);
+    if(index%2&&Math.abs(x-riverDeck.x)<riverDeck.width/2+.25)continue;
     orb(index%3?'#aaa486':'#908b79',x,.04,z,.19+rand()*.32,.10+rand()*.17,.18+rand()*.20).rotation.y=rand()*3;
   }
   for(const side of [-1,1])for(let z=stage.viewZ;z<=entrance.z+1;z+=.56){
@@ -112,7 +114,7 @@ export function buildLandscape(kit,scene){
   for(const [x,z,height] of [[-22,6.1,3.6],[-20.8,20.4,3.8],[21.1,19.8,3.6],[-20.4,10.8,3.1]]) tree(x,z,height);
   for(let border=0;border<37;border++){
     const span=border%3;
-    const x=span===0 ? -villageBounds.x-3-rand()*11 : span===1 ? villageBounds.x+3+rand()*10 : -29+rand()*56;
+    const x=span===0 ? -villageBounds.x-3-rand()*11 : span===1 ? villageBounds.x+3+rand()*10 : (rand()-.5)*(villageBounds.x+4)*2;
     const z=span===2 ? villageBounds.far-2-rand()*13 : -29+rand()*55;
     tree(x,z,2.8+rand()*3);
   }

@@ -1,5 +1,5 @@
 import * as THREE from '../../vendor/three.module.min.js';
-import {entrance,riverCenter,roadWidth,stage,villageBounds} from './hi3d-village-layout.mjs';
+import {entrance,riverCenter,riverDeck,roadWidth,stage,villageBounds} from './hi3d-village-layout.mjs';
 
 export function createFestivalDecor(scene,kit){
   const {soft,col,mat}=kit;
@@ -53,13 +53,13 @@ export function buildSquareDecor(scene,kit,lantern){
     blocks.push([x-.15,x+.15,gateZ-.15,gateZ+.15]);
   }
   beam(wood,[-gateSpan-.17,3.32,gateZ],[gateSpan+.17,3.32,gateZ],.19);
-  label('DESA KITA','SELAMAT DATANG',0,3.33,gateZ+.16,4.04);
+  label('DESA KITA','SELAMAT DATANG',0,3.42,gateZ+1.18,4.04);
   const edge=villageBounds.x;
   for(const [from,to] of [[-edge,-20.35],[-18.65,-gateSpan],[gateSpan,18.65],[20.35,edge]])fence(from,to,()=>gateZ);
   for(const x of [-19.5,19.5])sideGate(x,gateZ);
-  for(const [from,to] of [[-edge,-3.3],[3.3,19.1],[20.8,edge]])fence(from,to,x=>riverCenter(x)+2.55);
+  for(const [from,to] of [[-edge,riverDeck.x-riverDeck.width/2],[riverDeck.x+riverDeck.width/2,-3.3],[3.3,19.1],[20.8,edge]])fence(from,to,x=>riverCenter(x)+2.55);
   sideGate(19.95,riverCenter(19.95)+2.55);
-  for(const [from,to] of [[-edge,-3.15],[3.15,edge]])fence(from,to,()=>stage.z+3.0);
+  for(const [from,to] of [[-edge,-stage.width/2-.62],[stage.width/2+.62,edge]])fence(from,to,()=>stage.z+stage.depth/2);
   for(const z of [12.75,-16.2])for(const x of [-3.48,3.48]){
     box(wood,x,2,z,.10,4,.10);orb(trim,x,4,z,.10,.12,.10);
     lantern(x,2.61,z,.18);

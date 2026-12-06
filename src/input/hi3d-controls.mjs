@@ -1,6 +1,6 @@
 const keymap={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowleft:'left',arrowdown:'down',arrowright:'right'};
 
-export function bindControls(canvas,{active,start,interact,turn,pick}){
+export function bindControls(canvas,{active,start,interact,turn,zoom,pick}){
   const movement=new Set();
   let drag=null;
   function clear(){movement.clear();drag=null;}
@@ -19,6 +19,10 @@ export function bindControls(canvas,{active,start,interact,turn,pick}){
     };
     button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>movement.delete(button.dataset.key);
   }
+  canvas.addEventListener('wheel',event=>{
+    if(!active())return;
+    event.preventDefault();start();zoom(Math.sign(event.deltaY)*.08);
+  },{passive:false});
   canvas.onpointerdown=event=>{
     if(!active()||event.button!==0||drag)return;
     const {clientX:x,clientY:y,pointerId}=event;

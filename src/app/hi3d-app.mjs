@@ -28,6 +28,7 @@ export function mountApp(){
     start,
     interact:trail.interactNearby,
     turn:(yaw,pitch)=>game.turn(yaw,pitch),
+    zoom:amount=>game.zoom(amount),
     pick:(x,y)=>{const hit=game.pick(x,y);if(hit)panels.showExhibit(hit.id,hit.stop);}
   });
   const loop=createFrameLoop(dt=>{
@@ -102,6 +103,8 @@ export function mountApp(){
   get('exit-house').onclick=exitHome;
   get('enter-house').onclick=enterHome;
   get('rotate').onclick=()=>{if(game){start(true);game.turn(Math.PI/3);}};
+  get('zoom-in').onclick=()=>{if(game){start(true);game.zoom(-.12);}};
+  get('zoom-out').onclick=()=>{if(game){start(true);game.zoom(.12);}};
   avatarButtons.forEach(button=>{button.onclick=()=>chooseAvatar(button.dataset.avatar);});
   canvas.addEventListener('webglcontextlost',event=>{
     event.preventDefault();game=null;loop.stop();trail.loseWorld();loadNote.hidden=false;
