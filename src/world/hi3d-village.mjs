@@ -8,6 +8,8 @@ import {buildCraftDisplays,buildKolamDisplay} from './hi3d-craft-district.mjs';
 import {createFestivalDecor,buildSquareDecor} from './hi3d-festival-decor.mjs';
 import {buildLionStage} from './hi3d-lantern-courtyard.mjs';
 import {buildNewYearMarket,decorateWorkshopAndStalls} from './hi3d-market-stalls.mjs';
+import {buildVillageDesign} from './hi3d-village-design.mjs';
+import {buildOuterDistricts} from './hi3d-outer-districts.mjs';
 import {cookingSpot,futureStalls,houses,stalls} from './hi3d-village-layout.mjs';
 
 export function buildVillage(scene){
@@ -52,6 +54,8 @@ export function buildVillage(scene){
   blocks.push([x-.83,x+.83,z-.73,z+.82]);
   buildLandscape(kit,scene);
   const flags=buildSquareDecor(scene,kit,lantern);
+  const animateRiver=buildVillageDesign(scene,kit,lantern);
+  buildOuterDistricts(scene,kit);
   kit.batchStatic();
-  return {kit,lion,lionHead,flags,lanterns,ripples,animateYard};
+  return {kit,lion,lionHead,flags,lanterns,ripples,animateYard,animateRiver};
 }
