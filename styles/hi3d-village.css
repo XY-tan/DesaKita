@@ -37,6 +37,15 @@
 kbd{border:1px solid #849382;border-radius:4px;background:#12251de8;display:inline-grid;place-items:center;min-width:20px;height:22px;font:700 11px system-ui}
 .world-tools{position:absolute;right:20px;bottom:17px;display:flex;gap:7px;z-index:2}
 .world-tools button,.touch button{width:38px;height:38px;border-radius:8px;border:1px solid var(--olive);background:#354024eb;font-size:21px;line-height:1}
+.world-tools #exit-house{width:auto;padding:0 12px;font-size:12px;font-weight:800}
+.world-tools #open-closet{width:auto;padding:0 10px;font-size:12px;font-weight:800}
+#closet-marker{z-index:2;min-height:35px;color:var(--ivory)}
+.world-tools #enter-house{width:auto;min-height:54px;display:flex;align-items:center;gap:9px;padding:6px 12px;border:1px solid #e5c27e;border-radius:11px;background:linear-gradient(145deg,#8b5b39,#503523);box-shadow:0 4px 12px #17140f88,inset 0 0 0 2px #dfbc7650;text-align:left;color:#fff2d6}
+.world-tools #enter-house:hover{transform:translateY(-2px);background:linear-gradient(145deg,#a16d43,#66432c)}
+.house-door-mark{display:grid;place-items:center;width:34px;height:38px;border:1px solid #e0c58d;border-radius:50% 50% 3px 3px;background:#d5b77c;color:#503523;font:25px/1 var(--serif)}
+.house-door-copy strong{font:700 13px var(--serif)}
+.house-door-copy small{color:#e6c88c;font-size:9px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.house-door-arrow{margin-left:3px;color:#f2d394;font-size:18px}
 .village-map{position:absolute;top:16px;left:clamp(10px,2vw,24px);z-index:3;color:#463a31}
 .viewport:not(.playing) .village-map{display:none}
 .village-map summary{width:fit-content;padding:8px 12px;list-style:none;cursor:pointer;border:1px solid var(--olive);border-radius:16px;background:var(--forest);color:var(--ivory);font-size:11px;font-weight:750;box-shadow:0 3px 9px #3e352d38}

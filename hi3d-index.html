@@ -22,7 +22,11 @@
     <section class="viewport" aria-label="Interactive 3D heritage village">
       <canvas id="world" aria-label="3D view of Desa Kita" tabindex="0"></canvas>
       <div id="markers" class="markers" aria-label="Village destinations"></div>
-      <div id="my-house" class="my-house-label" hidden>My house<span aria-hidden="true">▼</span></div>
+      <button id="my-house" class="my-house-label" type="button" aria-label="Enter My house" hidden>
+        <span class="house-label-icon" aria-hidden="true">⌂</span>
+        <span class="house-label-copy"><strong>My house</strong><small>Enter the living room</small></span>
+        <span class="house-label-arrow" aria-hidden="true">↗</span>
+      </button>
       <div id="avatar-picker" class="avatar-picker" role="group" aria-label="Choose your avatar" hidden>
         <span class="avatar-label">Your avatar</span>
         <div class="avatar-choices">
@@ -40,6 +44,15 @@
       <div id="load-note" class="load-note" role="status">Preparing the village…</div>
       <div class="world-tools">
         <button id="home" type="button" title="Return to the Desa Kita entrance" aria-label="Return to the Desa Kita entrance">⌂</button>
+      <div id="interior-title" class="interior-title" hidden>My house <span>/ Living room</span></div>
+      <button id="closet-marker" class="marker" type="button" hidden><span class="disc" aria-hidden="true">◇</span> Closet</button>
+        <button id="enter-house" type="button" title="Enter the kampung house" aria-label="Enter My house">
+          <span class="house-door-mark" aria-hidden="true">⌂</span>
+          <span class="house-door-copy"><strong>My house</strong><small>Step inside</small></span>
+          <span class="house-door-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button id="exit-house" type="button" hidden>← Village</button>
+        <button id="open-closet" type="button" hidden>Closet</button>
         <button id="rotate" type="button" title="Rotate the view" aria-label="Rotate the view">↻</button>
         <button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
         <button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">−</button>
