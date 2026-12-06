@@ -2,7 +2,7 @@
 
 Explore a fictional Malaysian heritage fair. Use WASD or the arrow keys to walk, drag left or right to turn the camera or up and down to tilt it, and press E near a host. On touch screens, hold the on-screen arrows and drag the view with one finger. The village trail buttons offer shortcuts to each location. Walking speed is 2.8 world units per second, with the step cycle following distance traveled.
 
-You start at the Desa Kita entrance. Follow the central road and bridge to the performance stage. All four houses face the road. Look for the floating **My house** label on the entrance side, opposite the Malay house and its stalls. The Indian and Chinese houses are across the river. Two reserved stalls have empty counters for future exhibits. Open **Village map** for your live position, or use the home button to return to the gate. World positions are in `src/world/hi3d-village-layout.mjs`.
+You start at the Desa Kita entrance. Follow the central road and bridge to the performance stage. All four houses face the road. The **My house** shortcut or the floating house label on the entrance side, opposite the Malay house and its stalls, opens the furnished kampung-house living room; choose **Village** to return to the same spot outside. The Indian and Chinese houses are across the river. Two reserved stalls have empty counters for future exhibits. Open **Village map** for your live position, or use the home button to return to the gate. World positions are in `src/world/hi3d-village-layout.mjs`.
 
 Beside **My house**, hens and chicks roam the yard. The small **kebun** on its right has leafy greens, chilli plants and scallions.
 

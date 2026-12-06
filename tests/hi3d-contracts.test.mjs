@@ -5,12 +5,13 @@ import {workshops} from '../src/activities/hi3d-activities.mjs';
 import {sow} from '../src/activities/hi3d-congkak-rules.mjs';
 import {modelFactories} from '../src/models/hi3d-exhibit-models.mjs';
 import {createPassport,passportKey,stampLabels} from '../src/state/hi3d-passport.mjs';
-import {canWalk,movePlayer,posePlayer,walkCycleDistance} from '../src/world/hi3d-player-motion.mjs';
+import {canWalk,canWalkInterior,movePlayer,posePlayer,walkCycleDistance} from '../src/world/hi3d-player-motion.mjs';
+import {buildHomeInterior,interiorEntrance} from '../src/world/hi3d-home-interior.mjs';
 import {hostDesigns} from '../src/world/hi3d-host-appearance.mjs';
 import {avatarKey,createAvatarPreference} from '../src/state/hi3d-avatar-preference.mjs';
 import {bridge,entrance,futureStalls,homeGarden,houseFootprint,housePoint,houses,outerLots,outerPaths,riverCenter,riverDeck,stage,stalls,villageBounds} from '../src/world/hi3d-village-layout.mjs';
 import {clampCameraPitch,createCameraRig,defaultCameraPitch} from '../src/world/hi3d-camera.mjs';
-import {PerspectiveCamera} from '../vendor/three.module.min.js';
+import {PerspectiveCamera,Scene} from '../vendor/three.module.min.js';
 
 test('each exhibit has a unique marker, matching stop, and model module',async()=>{
   assert.equal(new Set(stops.map(stop=>stop.id)).size,stops.length);
@@ -79,6 +80,25 @@ test('player movement is collision-limited and works without rendering',()=>{
   assert.equal(canWalk(blocks,0,8.5),false);
   for(let frame=0;frame<30;frame++)movePlayer(player,1/60,forward,blocks);
   assert.ok(player.z<10&&player.z>=9.26);
+});
+
+test('the kampung-house interior has walkable space and furniture collisions',()=>{
+  const blocks=[[-1,1,-1,1]];
+  assert.equal(canWalkInterior(blocks,0,2),true);
+  assert.equal(canWalkInterior(blocks,0,0),false);
+  assert.equal(canWalkInterior(blocks,5.4,0),false);
+  assert.equal(canWalkInterior(blocks,0,4.3),false);
+  const player={x:0,z:2,angle:0,playing:true,inside:true};
+  for(let frame=0;frame<60;frame++)movePlayer(player,1/60,new Set(['up']),blocks);
+  assert.ok(player.z>-1.27);
+});
+
+test('the house entrance is clear while furniture blocks movement',()=>{
+  const {blocks}=buildHomeInterior(new Scene());
+  assert.equal(canWalkInterior(blocks,interiorEntrance.x,interiorEntrance.z),true);
+  assert.equal(canWalkInterior(blocks,0,-1.40),false);
+  assert.equal(canWalkInterior(blocks,0,-4.1),false);
+  assert.equal(canWalkInterior(blocks,-5.02,-2.55),false);
 });
 
 test('the entrance and stage are connected by a walkable bridge across the river',()=>{

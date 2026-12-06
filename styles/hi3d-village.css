@@ -18,8 +18,18 @@
 .primary:disabled:hover{background:var(--gold)}
 .load-note{position:absolute;z-index:5;left:50%;top:18px;transform:translateX(-50%);padding:8px 14px;background:#101e19;color:#ffe9c1;border-radius:8px;text-align:center;font-size:13px;max-width:95%}
 .markers{position:absolute;inset:0;pointer-events:none;z-index:1}
-.my-house-label{position:absolute;z-index:1;transform:translate(-50%,-100%);pointer-events:none;display:grid;justify-items:center;gap:1px;white-space:nowrap;color:#fff7e1;font-size:clamp(11px,1.25vw,16px);font-weight:850;text-shadow:0 1px 2px #26342c,0 2px 4px #26342c}
-.my-house-label span{font-size:.91em;line-height:.95;color:#ffcf76}
+.my-house-label{position:absolute;z-index:2;transform:translate(-50%,-100%);pointer-events:auto;display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #e5c27e;border-radius:10px;background:linear-gradient(145deg,#8b5b39,#503523);white-space:nowrap;color:#fff2d6;box-shadow:0 4px 12px #291b1780,inset 0 0 0 2px #dfbc7650;font-size:12px;font-weight:800;text-shadow:0 1px 2px #302119}
+.my-house-label::after{content:'';position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:#503523;border-right:1px solid #e5c27e;border-bottom:1px solid #e5c27e;transform:translateX(-50%) rotate(45deg)}
+.my-house-label:hover{background:linear-gradient(145deg,#a16d43,#66432c);scale:1.04}
+.house-label-icon{display:grid;place-items:center;width:27px;height:30px;border:1px solid #d5b77c;border-radius:50% 50% 3px 3px;background:#d5b77c;color:#503523;font-size:20px;line-height:1}
+.house-label-copy,.house-door-copy{display:grid;gap:2px;text-align:left}
+.house-label-copy small{color:#e6c88c;font-size:9px;font-weight:650}
+.house-label-arrow{color:#f2d394;font-size:18px}
+.interior-title{position:absolute;z-index:2;top:17px;left:50%;transform:translateX(-50%);padding:9px 14px;border:1px solid #d5bd85;border-radius:20px;background:#354024eF;color:#fff1d2;font:700 13px var(--serif);white-space:nowrap}
+.interior-title span{color:#dec891;font:600 10px system-ui}
+.viewport.inside .village-map{display:none}
+.viewport.inside .markers{display:none}
+.viewport.inside .hint{display:none}
 .avatar-picker{position:absolute;top:16px;right:clamp(10px,2vw,24px);z-index:3;padding:8px 10px;border:1px solid #a88868;border-radius:14px;background:#fff4e2;box-shadow:0 4px 16px #3e352d38}
 .avatar-label{display:block;margin:0 0 5px 2px;color:#584940;font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
 .avatar-choices{display:flex;gap:4px}
@@ -37,6 +47,13 @@
 kbd{border:1px solid #849382;border-radius:4px;background:#12251de8;display:inline-grid;place-items:center;min-width:20px;height:22px;font:700 11px system-ui}
 .world-tools{position:absolute;right:20px;bottom:17px;display:flex;gap:7px;z-index:2}
 .world-tools button,.touch button{width:38px;height:38px;border-radius:8px;border:1px solid var(--olive);background:#354024eb;font-size:21px;line-height:1}
+.world-tools #exit-house{width:auto;padding:0 12px;font-size:12px;font-weight:800}
+.world-tools #enter-house{width:auto;min-height:54px;display:flex;align-items:center;gap:9px;padding:6px 12px;border:1px solid #e5c27e;border-radius:11px;background:linear-gradient(145deg,#8b5b39,#503523);box-shadow:0 4px 12px #17140f88,inset 0 0 0 2px #dfbc7650;text-align:left;color:#fff2d6}
+.world-tools #enter-house:hover{transform:translateY(-2px);background:linear-gradient(145deg,#a16d43,#66432c)}
+.house-door-mark{display:grid;place-items:center;width:34px;height:38px;border:1px solid #e0c58d;border-radius:50% 50% 3px 3px;background:#d5b77c;color:#503523;font:25px/1 var(--serif)}
+.house-door-copy strong{font:700 13px var(--serif)}
+.house-door-copy small{color:#e6c88c;font-size:9px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.house-door-arrow{margin-left:3px;color:#f2d394;font-size:18px}
 .village-map{position:absolute;top:16px;left:clamp(10px,2vw,24px);z-index:3;color:#463a31}
 .viewport:not(.playing) .village-map{display:none}
 .village-map summary{width:fit-content;padding:8px 12px;list-style:none;cursor:pointer;border:1px solid var(--olive);border-radius:16px;background:var(--forest);color:var(--ivory);font-size:11px;font-weight:750;box-shadow:0 3px 9px #3e352d38}
