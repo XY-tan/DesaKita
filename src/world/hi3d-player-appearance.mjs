@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import {loadCharacterModel} from './hi3d-character-model.mjs';
+import {avatarHeight} from '../content/hi3d-avatars.mjs';
 
 export function createPlayerAppearance(playerGroup){
   const fallback=playerGroup.children.slice();
@@ -7,9 +8,10 @@ export function createPlayerAppearance(playerGroup){
   playerGroup.add(display);
   const cache=new Map();
   let active;
+  let wardrobe;
 
   async function loadAvatar(file){
-    const {model,animations}=await loadCharacterModel(file,1.98);
+    const {model,animations}=await loadCharacterModel(file,avatarHeight);
     const idleClip=THREE.AnimationClip.findByName(animations,'Idle');
     const walkClip=THREE.AnimationClip.findByName(animations,'Walk');
     if(!idleClip||!walkClip||!model.getObjectByProperty('isSkinnedMesh',true))throw Error('Avatar rig or walk animation is missing');
@@ -36,6 +38,13 @@ export function createPlayerAppearance(playerGroup){
       display.add(avatar.model);
       active=avatar;
       fallback.forEach(part=>{part.visible=false;});
+    },
+    async dress(avatar,id,outfit){
+      if(!avatar.outfits&&outfit==='original')return true;
+      wardrobe??=import('../models/hi3d-wardrobe-fit.mjs');
+      const {createOutfitController}=await wardrobe;
+      avatar.outfits??=createOutfitController(avatar.model,id);
+      return avatar.outfits.apply(outfit);
     },
     pose(dt,phase,weight){
       if(!active)return;

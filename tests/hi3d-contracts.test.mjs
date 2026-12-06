@@ -9,6 +9,8 @@ import {canWalk,canWalkInterior,movePlayer,posePlayer,walkCycleDistance} from '.
 import {buildHomeInterior,interiorEntrance} from '../src/world/hi3d-home-interior.mjs';
 import {hostDesigns} from '../src/world/hi3d-host-appearance.mjs';
 import {avatarKey,createAvatarPreference} from '../src/state/hi3d-avatar-preference.mjs';
+import {outfits,fitsAvatar} from '../src/content/hi3d-outfits.mjs';
+import {outfitKey,createOutfitPreference} from '../src/state/hi3d-outfit-preference.mjs';
 import {bridge,entrance,futureStalls,homeGarden,houseFootprint,housePoint,houses,outerLots,outerPaths,riverCenter,riverDeck,stage,stalls,villageBounds} from '../src/world/hi3d-village-layout.mjs';
 import {clampCameraPitch,createCameraRig,defaultCameraPitch} from '../src/world/hi3d-camera.mjs';
 import {PerspectiveCamera,Scene} from '../vendor/three.module.min.js';
@@ -186,4 +188,26 @@ test('the gait follows distance traveled and returns to idle when blocked',()=>{
 test('the six host stops share three specific character designs',()=>{
   assert.deepEqual(Object.keys(hostDesigns).sort(),stops.map(stop=>stop.id).sort());
   for(const design of ['malay','chinese','indian'])assert.equal(Object.values(hostDesigns).filter(value=>value===design).length,2);
+});
+test('heritage outfits retain the reference numbering and save independently per avatar',()=>{
+  assert.deepEqual(outfits.filter(outfit=>outfit.avatar==='female').map(outfit=>outfit.number),[1,2,4,5]);
+  assert.deepEqual(outfits.filter(outfit=>outfit.avatar==='male').map(outfit=>outfit.number),[3,6,7,8]);
+  for(const outfit of outfits){
+    assert.ok(outfit.description.length>30);
+    assert.ok(fitsAvatar(outfit.avatar,outfit.id));
+    assert.equal(fitsAvatar(outfit.avatar==='female'?'male':'female',outfit.id),false);
+  }
+  const values=new Map([[outfitKey,'{"male":"sari"}'],[avatarKey,'female'],[passportKey,'["batik"]']]);
+  const getStorage=()=>({getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)});
+  const wardrobe=createOutfitPreference(getStorage);
+  assert.equal(wardrobe.get('male'),'original');
+  assert.equal(wardrobe.select('male','sari'),false);
+  assert.equal(wardrobe.select('female','sari'),true);
+  assert.equal(wardrobe.select('male','baju-melayu'),true);
+  assert.equal(createOutfitPreference(getStorage).get('female'),'sari');
+  assert.equal(createOutfitPreference(getStorage).get('male'),'baju-melayu');
+  assert.equal(wardrobe.select('female','original'),true);
+  assert.equal(createOutfitPreference(getStorage).get('female'),'original');
+  assert.equal(values.get(avatarKey),'female');
+  assert.equal(values.get(passportKey),'["batik"]');
 });

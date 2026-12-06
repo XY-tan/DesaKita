@@ -31,7 +31,7 @@ export function createWorld(canvas) {
   const avatar=createPlayerAppearance(player.group);
   const state={x:entrance.x,z:entrance.z,angle:entrance.angle,pitch:defaultCameraPitch,zoom:1,playing:false,inside:false,villagePosition:null,showTime:0,showing:false,elapsed:0,walkPhase:0,walkWeight:0};
   const {positionCamera,snap}=createCameraRig(camera,state);
-  const {marker,pick}=createPicking(canvas,camera,state,points,kit.faceGeo);
+  const {marker,pick,pickCloset}=createPicking(canvas,camera,state,points,kit.faceGeo);
   function resize(){ const rect=canvas.getBoundingClientRect(); if(!rect.width || !rect.height) return; renderer.setSize(rect.width,rect.height,false); camera.aspect=rect.width/rect.height; camera.updateProjectionMatrix(); }
   function place(x,z){state.x=x;state.z=z;state.angle=entrance.angle;state.pitch=defaultCameraPitch;player.group.rotation.y=Math.PI+state.angle;snap();}
   function enterHome(){
@@ -75,5 +75,6 @@ export function createWorld(canvas) {
     positionCamera(dt); renderer.render(state.inside?interiorScene:scene,camera);
   }
   resize(); update(0,new Set());
-  return {state,resize,update,marker,place,turn,zoom,pick,avatar,enterHome,exitHome};
+  return {state,resize,update,marker,place,turn,zoom,pick,avatar,enterHome,exitHome,
+    pickCloset:(x,y)=>state.inside&&pickCloset(x,y,interior.wardrobe,interiorScene)};
 }

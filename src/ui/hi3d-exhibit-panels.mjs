@@ -3,6 +3,7 @@ import {loadExhibit} from '../models/hi3d-load-exhibit.mjs';
 import {disposePreviewModel,mountPreview} from '../viewer/hi3d-model-preview.mjs';
 import {workshops} from '../activities/hi3d-activities.mjs';
 import {stampImages,stampLabels} from '../state/hi3d-passport.mjs';
+import {mountWardrobe} from './hi3d-wardrobe-ui.mjs';
 
 const heading=(title,part)=>`<div class="overline">${part}</div><h2 id="panel-title" tabindex="-1">${title}</h2>`;
 
@@ -67,5 +68,8 @@ export function createPanels({canvas,pauseInput,passport,stamp,performLionDance}
     });
   }
   document.getElementById('passport').onclick=openPassport;
-  return {get open(){return panel.open;},showStop,showExhibit};
+  function showWardrobe(options){
+    view(()=>{disposeModel=mountWardrobe(body,{...options,close:()=>panel.close()});});
+  }
+  return {get open(){return panel.open;},showStop,showExhibit,showWardrobe};
 }

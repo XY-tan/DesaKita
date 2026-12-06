@@ -6,6 +6,7 @@ const darkWood='#543724';
 const wood='#8b5632';
 const lightWood='#bd8350';
 const cream='#f0dfb8';
+export const closetAnchor={x:-5.02,y:2.57,z:-2.55};
 
 export function buildHomeInterior(scene){
   const blocks=[];
@@ -217,7 +218,7 @@ export function buildHomeInterior(scene){
   orb('#617f86',4.37,1.51,-1.98,.20,.11,.16);
   box('#eee0c2',4.37,1.62,-1.98,.24,.055,.18);
 
-  const wardrobe=new THREE.Group();wardrobe.position.set(-5.02,0,-2.55);scene.add(wardrobe);
+  const wardrobe=new THREE.Group();wardrobe.position.set(closetAnchor.x,0,closetAnchor.z);scene.add(wardrobe);
   box(darkWood,0,1.18,0,1.00,2.16,1.78,wardrobe);
   box('#6d422d',0,.19,0,1.12,.22,1.90,wardrobe);
   box(lightWood,0,2.28,0,1.10,.12,1.90,wardrobe);
@@ -261,8 +262,7 @@ export function buildHomeInterior(scene){
     [-5.60,-4.48,-3.62,-1.48],
     [-5.28,-4.22,.84,2.24]
   );
-  return {blocks};
+  return {blocks,wardrobe};
 }
-
 export const interiorEntrance={x:-1,z:1.5};
 export const interiorBounds={left:-5.28,right:5.28,back:-4.68,front:4.20};

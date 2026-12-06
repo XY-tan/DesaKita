@@ -48,6 +48,8 @@ kbd{border:1px solid #849382;border-radius:4px;background:#12251de8;display:inli
 .world-tools{position:absolute;right:20px;bottom:17px;display:flex;gap:7px;z-index:2}
 .world-tools button,.touch button{width:38px;height:38px;border-radius:8px;border:1px solid var(--olive);background:#354024eb;font-size:21px;line-height:1}
 .world-tools #exit-house{width:auto;padding:0 12px;font-size:12px;font-weight:800}
+.world-tools #open-closet{width:auto;padding:0 10px;font-size:12px;font-weight:800}
+#closet-marker{z-index:2;min-height:35px;color:var(--ivory)}
 .world-tools #enter-house{width:auto;min-height:54px;display:flex;align-items:center;gap:9px;padding:6px 12px;border:1px solid #e5c27e;border-radius:11px;background:linear-gradient(145deg,#8b5b39,#503523);box-shadow:0 4px 12px #17140f88,inset 0 0 0 2px #dfbc7650;text-align:left;color:#fff2d6}
 .world-tools #enter-house:hover{transform:translateY(-2px);background:linear-gradient(145deg,#a16d43,#66432c)}
 .house-door-mark{display:grid;place-items:center;width:34px;height:38px;border:1px solid #e0c58d;border-radius:50% 50% 3px 3px;background:#d5b77c;color:#503523;font:25px/1 var(--serif)}
