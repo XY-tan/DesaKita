@@ -1,4 +1,4 @@
-import {bridge,displays,entrance,futureStalls,homeGarden,houses,riverCenter,roadWidth,stage,stalls,villageBounds} from '../world/hi3d-village-layout.mjs';
+import {bridge,displays,entrance,futureStalls,homeGarden,houses,outerLots,outerPaths,riverCenter,riverDeck,roadWidth,stage,stalls,villageBounds} from '../world/hi3d-village-layout.mjs';
 
 export function createVillageMap(svg){
   const namespace='http://www.w3.org/2000/svg';
@@ -14,8 +14,10 @@ export function createVillageMap(svg){
   const waypoints=Array.from({length:2*side+1},(_,index)=>index-side);
   add('rect',{x:-side,y:-top,width:side*2,height,rx:4,fill:'#dbe5cc'});
   add('path',{d:`M0 ${-entrance.z} V${-stage.z}`,stroke:'#bd9e76','stroke-width':roadWidth,'stroke-linecap':'round'});
+  for(const route of Object.values(outerPaths))add('polyline',{points:route.map(([x,z])=>`${x},${-z}`).join(' '),stroke:'#bd9e76','stroke-width':1.55,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'});
   add('polyline',{points:waypoints.map(x=>`${x},${-riverCenter(x)}`).join(' '),fill:'none',stroke:'#82bbc0','stroke-width':4});
   add('rect',{x:-bridge.halfWidth,y:-bridge.near,width:2*bridge.halfWidth,height:bridge.near-bridge.far,rx:.35,fill:'#ab7652'});
+  add('rect',{x:riverDeck.x-riverDeck.width/2,y:-riverDeck.z-riverDeck.depth/2,width:riverDeck.width,height:riverDeck.depth,rx:.28,fill:'#ab7652'});
   for(const {x,z} of [...Object.values(stalls),...futureStalls]){
     add('rect',{x:x-1.35,y:-z-.65,width:2.7,height:1.3,rx:.4,fill:futureStalls.some(stall=>stall.x===x&&stall.z===z)?'#f7f1dd':'#b06758'});
   }
@@ -27,7 +29,9 @@ export function createVillageMap(svg){
   label(houses.character,'My house','#587f6f',8);label(houses.malay,'Malay','#975b4d');
   label(homeGarden,'Kebun','#687a4f',5.8);
   label(houses.indian,'Indian','#875e7a');label(houses.chinese,'Chinese','#a75349');
-  label(stage,'Stage','#875348');label({x:0,z:entrance.gateZ},'Gate','#706245',5.5);
+  label(outerLots.malay,outerLots.malay.name,'#975b4d',10.3);label(outerLots.chinese,outerLots.chinese.name,'#a75349',8.5);
+  label(outerLots.indian,outerLots.indian.name,'#875e7a',9.9);label(outerLots.bicycle,outerLots.bicycle.name,'#587f6f',7.5);
+  label(stage,'Stage','#875348',9);label({x:0,z:entrance.gateZ},'Gate','#706245',5.5);
   add('circle',{cx:displays.kolam.x,cy:-displays.kolam.z,r:1.25,fill:'#ba7993'});
   for(const point of [displays.wau,displays.congkak])add('circle',{cx:point.x,cy:-point.z,r:.76,fill:'#976f52'});
   const marker=add('circle',{r:.84,fill:'#273e40',stroke:'#fffdf4','stroke-width':.35});
