@@ -28,10 +28,6 @@
 .touch button:nth-child(4){grid-column:3;grid-row:2}
 .world-tools{right:10px;bottom:10px}
 .world-tools button{width:34px;height:34px}
-.world-tools #enter-house{min-height:48px;padding:4px 8px;gap:6px}
-.house-door-mark{width:29px;height:34px;font-size:22px}
-.house-door-copy strong{font-size:11px}
-.house-door-copy small{font-size:8px}
 .marker{font-size:9px;padding:3px 5px 3px 3px;gap:3px}
 .marker .disc{width:15px;height:15px;font-size:10px}
 .nearby{bottom:48px}

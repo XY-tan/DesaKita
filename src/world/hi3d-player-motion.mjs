@@ -1,15 +1,10 @@
 import {onDryLand,villageBounds} from './hi3d-village-layout.mjs';
-import {interiorBounds} from './hi3d-home-interior.mjs';
 
 export const walkSpeed=2.8;
 export const walkCycleDistance=1.98*2*.142/.54;
 
 export function canWalk(blocks,x,z){
   return Math.abs(x)<villageBounds.x&&z>villageBounds.far&&z<villageBounds.near&&onDryLand(x,z)&&!blocks.some(([left,right,back,front])=>x>left-.26&&x<right+.26&&z>back-.26&&z<front+.26);
-}
-
-export function canWalkInterior(blocks,x,z){
-  return x>interiorBounds.left&&x<interiorBounds.right&&z>interiorBounds.back&&z<interiorBounds.front&&!blocks.some(([left,right,back,front])=>x>left-.26&&x<right+.26&&z>back-.26&&z<front+.26);
 }
 
 export function movePlayer(state,dt,keys,blocks){
@@ -21,9 +16,8 @@ export function movePlayer(state,dt,keys,blocks){
         const step=dt*walkSpeed/Math.hypot(horizontal,forward);
         stepX=(Math.cos(state.angle)*horizontal-Math.sin(state.angle)*forward)*step;
         stepZ=(-Math.sin(state.angle)*horizontal-Math.cos(state.angle)*forward)*step;
-        const walkable=state.inside?canWalkInterior:canWalk;
-        if(walkable(blocks,state.x+stepX,state.z)) state.x+=stepX; else stepX=0;
-        if(walkable(blocks,state.x,state.z+stepZ)) state.z+=stepZ; else stepZ=0;
+        if(canWalk(blocks,state.x+stepX,state.z)) state.x+=stepX; else stepX=0;
+        if(canWalk(blocks,state.x,state.z+stepZ)) state.z+=stepZ; else stepZ=0;
       }
     }
   return {stepX,stepZ};

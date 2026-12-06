@@ -4,7 +4,7 @@ import {houses} from '../world/hi3d-village-layout.mjs';
 
 const homeAnchor={...houses.character,y:5.72};
 
-export function createTrailUI({visit,inspect,meet,passport,enterHome}){
+export function createTrailUI({visit,inspect,meet,passport}){
   const markers=document.getElementById('markers');
   const homeLabel=document.getElementById('my-house');
   const trail=document.getElementById('stops');
@@ -14,7 +14,6 @@ export function createTrailUI({visit,inspect,meet,passport,enterHome}){
   const toast=document.getElementById('toast');
   let nearest=null, toastTimer=0;
   const buttons=new Map();
-  homeLabel.onclick=enterHome;
 
   const items=stops.map(stop=>{
     const choice=document.createElement('button');choice.type='button';choice.className='marker';choice.dataset.stop=stop.id;choice.style.setProperty('--accent',stop.accent);
@@ -34,12 +33,6 @@ export function createTrailUI({visit,inspect,meet,passport,enterHome}){
   interact.onclick=interactNearby;
   function update(game){
     const {x,z,playing}=game.state;
-    if(game.state.inside){
-      homeLabel.hidden=true;
-      for(const {choice} of items)choice.hidden=true;
-      nearby.hidden=true;nearest=null;
-      return;
-    }
     const home=game.marker(homeAnchor);
     homeLabel.hidden=!home.visible||(playing&&Math.hypot(x-homeAnchor.x,z-homeAnchor.z)>28);
     if(!homeLabel.hidden){homeLabel.style.left=`${home.x}%`;homeLabel.style.top=`${home.y}%`;}
