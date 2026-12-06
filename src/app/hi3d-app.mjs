@@ -85,7 +85,7 @@ export function mountApp(){
   function stamp(id){
     if(!passport.award(id))return;
     trail.updatePassport();
-    trail.notify(passport.size===Object.keys(stampLabels).length?'All four passport stamps earned!':`Passport stamp: ${stampLabels[id]}`);
+    trail.notify(passport.size===Object.keys(stampLabels).length?'All three passport badges earned!':`Passport badge: ${stampLabels[id]}`);
   }
   function performLionDance(){
     if(game){if(game.state.inside)exitHome();start();game.place(stage.x,stage.viewZ);game.state.showTime=0;game.state.showing=true;renderNow();trail.notify('Lion dance performance • Lantern Courtyard');}

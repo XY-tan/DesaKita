@@ -15,12 +15,24 @@ dialog::backdrop{background:#091a13b0;backdrop-filter:blur(4px)}
 .craft-art{width:100%;height:auto;max-height:285px;display:block}
 .batik-piece{cursor:pointer;stroke:#fff1c0;stroke-width:3;stroke-linejoin:round}
 .batik-piece:hover,.batik-piece:focus-visible{stroke:#fff;stroke-width:5}
-.launch{overflow:hidden}
-.launch svg{animation:flight 1.8s ease-in-out both}
-@keyframes flight{45%{transform:translate(15%, -12%) rotate(12deg) scale(.85)}
-75%{transform:translate(23%,-18%) rotate(-9deg) scale(.8)}
-100%{transform:none}
-}
+.wau-step-label{color:#f8d183;font-size:10px;font-weight:800;letter-spacing:.13em}
+.wau-step-title{font:600 19px/1.2 var(--serif);margin:7px 0 12px}
+.wau-help{margin:8px 0 12px!important;font-size:12px!important}
+.wau-palette{gap:12px}
+.wau-patterns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.wau-pattern{display:grid;justify-items:center;gap:5px;padding:12px 8px;border:1px solid #53634f;border-radius:8px;background:#1a3027;color:var(--cream)}
+.wau-pattern:hover,.wau-pattern[aria-pressed=true]{border-color:#f0c879;background:#263d31}
+.wau-pattern[aria-pressed=true]{box-shadow:0 0 0 1px #f0c879}
+.wau-pattern span{font-size:25px;color:#f4d28d}
+.wau-pattern strong{font-size:12px}
+.wau-view-label{margin:0 0 5px;color:#e8ce94;font-size:9px;font-weight:800;letter-spacing:.12em}
+.wau-frame-model{margin-top:10px;padding:9px;border:1px solid #53634f;border-radius:8px;background:#172a22}
+.wau-model-canvas{display:block;width:100%;height:clamp(170px,25dvh,230px);border-radius:7px;background:#25382e;touch-action:none;cursor:grab}
+.wau-model-canvas:active{cursor:grabbing}
+.wau-model-hint{margin-top:5px;color:#c7c6ae;font-size:10px}
+.activity-badge{display:grid;justify-items:center;gap:10px;margin-top:13px;padding:12px;border:1px solid #e3c27b;border-radius:9px;background:#413824;color:#ffe4a3;font-weight:800;text-align:center}
+.activity-badge img{display:block;width:min(100%,300px);height:auto;max-height:230px;object-fit:contain}
+.activity-badge p{margin:0}
 .artifact-marker{background:var(--sand);color:var(--forest);border-color:var(--ivory);padding:5px 9px}
 .artifact-marker:hover{color:var(--ivory)}
 .artifact-marker::before{content:'◇';font-size:12px}

@@ -2,15 +2,16 @@ import {exhibits,nearbyExhibits,stopsById} from '../content/hi3d-trail.mjs';
 import {loadExhibit} from '../models/hi3d-load-exhibit.mjs';
 import {disposePreviewModel,mountPreview} from '../viewer/hi3d-model-preview.mjs';
 import {workshops} from '../activities/hi3d-activities.mjs';
-import {stampLabels} from '../state/hi3d-passport.mjs';
+import {stampImages,stampLabels} from '../state/hi3d-passport.mjs';
 
 const heading=(title,part)=>`<div class="overline">${part}</div><h2 id="panel-title" tabindex="-1">${title}</h2>`;
 
 export function createPanels({canvas,pauseInput,passport,stamp,performLionDance}){
   const panel=document.getElementById('panel'), body=document.getElementById('panel-body');
-  let opener=null, disposeModel=null, revision=0;
+  let opener=null, disposeModel=null, disposeActivity=null, revision=0;
   function cleanup(){
     revision++;
+    if(disposeActivity){disposeActivity();disposeActivity=null;}
     if(disposeModel){disposeModel();disposeModel=null;}
   }
   function view(setup){
@@ -52,7 +53,7 @@ export function createPanels({canvas,pauseInput,passport,stamp,performLionDance}
       if(item.action)body.querySelector('#activity').onclick=()=>{
         if(id==='lion'){panel.close();performLionDance();return;}
         view(()=>{
-          workshops[id](body,stamp);
+          disposeActivity=workshops[id](body,stamp)??null;
           const navigation=document.createElement('div');navigation.className='bar activity-nav';
           const back=document.createElement('button');back.className='quiet';back.type='button';back.textContent=`Back to ${item.name}`;back.onclick=()=>showExhibit(id,stopId);
           navigation.append(back);body.append(navigation);
@@ -62,7 +63,7 @@ export function createPanels({canvas,pauseInput,passport,stamp,performLionDance}
   }
   function openPassport(){
     view(()=>{
-      body.innerHTML=`${heading('Your village passport','TRAIL PROGRESS')}<p>${passport.size} of ${Object.keys(stampLabels).length} stamps earned. ${passport.temporary?'Progress is available for this visit only.':'Progress is saved in this browser; no account is needed.'}</p><div class="legend-grid">${Object.entries(stampLabels).map(([id,label])=>`<div class="stamp ${passport.has(id)?'earned':''}">${passport.has(id)?'✓':'◇'} ${label}</div>`).join('')}</div>`;
+      body.innerHTML=`${heading('Your village passport','TRAIL PROGRESS')}<p>${passport.size} of ${Object.keys(stampLabels).length} badges earned. ${passport.temporary?'Progress is available for this visit only.':'Progress is saved in this browser; no account is needed.'}</p><div class="legend-grid">${Object.entries(stampLabels).map(([id,label])=>{const earned=passport.has(id);return `<div class="stamp ${earned?'earned':'locked'}"><img src="./assets/badges/${stampImages[id]}" alt="${label} badge" loading="lazy" decoding="async"><span>${earned?'✓':'◇'} ${label}</span></div>`;}).join('')}</div>`;
     });
   }
   document.getElementById('passport').onclick=openPassport;

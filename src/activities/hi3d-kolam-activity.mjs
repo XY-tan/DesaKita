@@ -1,4 +1,4 @@
-import {frame,feedback,makeActivatable} from './hi3d-workshop-ui.mjs';
+import {frame,feedback,makeActivatable,showActivityBadge} from './hi3d-workshop-ui.mjs';
 
 export function kolam(container,stamp){
   const columns=5;
@@ -23,7 +23,7 @@ export function kolam(container,stamp){
     if(index===pattern.length)return;
     if(dot!==pattern[index]){if(dot!==pattern[index-1]) feedback(container,'Follow the mint-green dot.');return;}
     index++;refresh();
-    if(index===pattern.length){stamp('kolam');feedback(container,'Your kolam is complete. Passport stamp earned!');}
+    if(index===pattern.length){stamp('kolam');showActivityBadge(container,'kolam-artist.png','Kolam Artist badge','Your kolam is complete. You earned the Kolam Artist badge and passport badge.');}
     else feedback(container,`${index} of ${pattern.length} dots traced`);
   }
   for(const item of items) makeActivatable(item,()=>trace(Number(item.dataset.dot)));

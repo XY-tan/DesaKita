@@ -1,4 +1,5 @@
-export const stampLabels={batik:'Batik maker',wau:'Wau flyer',congkak:'Congkak player',kolam:'Kolam artist'};
+export const stampLabels={batik:'Batik Master',wau:'Wau Artist',kolam:'Kolam Artist'};
+export const stampImages={batik:'batik-master.png',wau:'wau-artist.png',kolam:'kolam-artist.png'};
 export const passportKey='culturemy.kampung-kita.passport.v1';
 
 export function createPassport(getStorage=()=>globalThis.localStorage){

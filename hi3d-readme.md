@@ -12,7 +12,7 @@ Use **Your avatar** to switch between the two illustrated characters before or d
 
 Both default avatars have skeletal idle and walk cycles. The walk follows actual movement, so pushing against a wall or releasing the controls blends back to idle. The village hosts use three illustrated character designs matched to their existing workshop and market locations.
 
-Select a cultural object or its diamond label to inspect its 3D model. Drag the model or use its arrow keys to rotate it. Follow the activity button to paint a batik motif, decorate and launch a wau, play a simplified round of congkak, or trace a kolam. The four activity stamps are saved to this browser and site origin when storage is available. There is no account, database, or multiplayer.
+Select a cultural object or its diamond label to inspect its 3D model. Drag the model or use its arrow keys to rotate it. Follow the activity button to paint a batik motif, choose a color and then a pattern for Wau Frame 01, play a simplified round of congkak, or trace a kolam. The Batik Master, Wau Artist, and Kolam Artist badges are saved to this browser and site origin when storage is available. There is no account, database, or multiplayer.
 
 ## Run locally
 

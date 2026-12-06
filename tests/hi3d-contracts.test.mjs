@@ -23,8 +23,9 @@ test('each exhibit has a unique marker, matching stop, and model module',async()
     assert.ok(nearbyExhibits[stop].includes(id));
     assert.equal(typeof (await modelFactories[id]()).buildModel,'function');
   }
-  assert.deepEqual(Object.keys(workshops).sort(),Object.keys(stampLabels).sort());
   for(const id of Object.keys(workshops))assert.ok(exhibits[id].action);
+  assert.deepEqual(Object.keys(stampLabels).sort(),['batik','kolam','wau']);
+  for(const id of Object.keys(stampLabels))assert.ok(workshops[id]);
 });
 
 test('passport preserves the prototype save format and does not award duplicates',()=>{
@@ -37,6 +38,17 @@ test('passport preserves the prototype save format and does not award duplicates
   assert.equal(passport.award('wau'),true);
   assert.equal(createPassport(storage).size,2);
   assert.deepEqual(JSON.parse(values.get(passportKey)),['batik','wau']);
+});
+
+test('passport drops retired Congkak badges and rejects new ones',()=>{
+  const values=new Map([[passportKey,'["congkak","batik"]']]);
+  const storage=()=>({getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)});
+  const passport=createPassport(storage);
+  assert.equal(passport.size,1);
+  assert.equal(passport.has('congkak'),false);
+  assert.equal(passport.award('congkak'),false);
+  assert.equal(passport.award('kolam'),true);
+  assert.deepEqual(JSON.parse(values.get(passportKey)),['batik','kolam']);
 });
 
 test('passport is usable when browser storage is unavailable or contains invalid JSON',()=>{

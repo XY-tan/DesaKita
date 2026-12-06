@@ -3,11 +3,19 @@ export const palette = () => colors.map(([name,hex],index)=>`<button class="swat
 export const frame = (title,caption,instructions,content) => `<div class="overline">${caption}</div><h2 id="panel-title" tabindex="-1">${title}</h2><p>${instructions}</p>${content}`;
 export function updatePalette(container,paint){
   for(const button of container.querySelectorAll('.swatch')) button.onclick=()=>{
-    container.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed','false');
+    container.querySelector('.swatch[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
     button.setAttribute('aria-pressed','true'); paint(button.dataset.color);
   };
 }
 export function feedback(container,text){container.querySelector('.feedback').textContent=text;}
+export function activityBadgeMarkup(fileName,alt,text){
+  return `<div class="activity-badge"><img src="./assets/badges/${fileName}" alt="${alt}"><p>${text}</p></div>`;
+}
+export function showActivityBadge(container,fileName,alt,text){
+  const status=container.querySelector('.feedback');
+  if(!status)throw new Error('Activity completion status is missing');
+  status.innerHTML=activityBadgeMarkup(fileName,alt,text);
+}
 export function makeActivatable(element,activate){
   element.addEventListener('click',activate);
   element.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activate();}});

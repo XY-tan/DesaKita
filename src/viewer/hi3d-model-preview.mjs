@@ -55,9 +55,11 @@ export function mountPreview(canvas,id,model){
   canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;};
   canvas.onkeydown=event=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;event.preventDefault();yaw+=event.key==='ArrowLeft'?.22:event.key==='ArrowRight'?-.22:0;pitch=Math.max(-1.2,Math.min(1.25,pitch+(event.key==='ArrowUp'?.18:event.key==='ArrowDown'?-.18:0)));paint();};
   const observer=new ResizeObserver(paint);observer.observe(canvas);paint();
-  return ()=>{
+  const dispose=()=>{
     observer.disconnect();
     canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onkeydown=null;
     disposePreviewModel(model);
   };
+  dispose.refresh=paint;
+  return dispose;
 }

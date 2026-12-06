@@ -1,4 +1,4 @@
-import {colors,palette,frame,updatePalette,feedback,makeActivatable} from './hi3d-workshop-ui.mjs';
+import {colors,palette,frame,updatePalette,feedback,makeActivatable,showActivityBadge} from './hi3d-workshop-ui.mjs';
 
 export function batik(container,stamp){
   const petal='M 0 -14 C -20 -34 -26 -62 0 -94 C 26 -62 20 -34 0 -14 Z';
@@ -11,5 +11,5 @@ export function batik(container,stamp){
     piece.setAttribute('fill',current); finished.add(piece.dataset.petal);
     finish.disabled=finished.size!==8; feedback(container,`${finished.size} of 8 petals painted`);
   });
-  finish.onclick=()=>{stamp('batik');feedback(container,'Your batik motif is finished. Passport stamp earned!');};
+  finish.onclick=()=>{finish.disabled=true;stamp('batik');showActivityBadge(container,'batik-master.png','Batik Master badge','Your batik motif is finished. You earned the Batik Master badge and passport badge.');};
 }

@@ -2,7 +2,7 @@ import {frame,feedback} from './hi3d-workshop-ui.mjs';
 
 import {sow} from './hi3d-congkak-rules.mjs';
 
-export function congkak(container,stamp){
+export function congkak(container){
   container.innerHTML=frame('Play congkak','SERAMBI CONGKAK  /  WORKSHOP 04','A short practice match with Pak Rahim, using four seeds per pit. Pick a pit on your side to sow its seeds around the board. Land in your store for another turn; land in an empty pit on your side to capture the seeds opposite. This version skips relay sowing.',`<div class="work"><div class="board-label">Pak Rahim’s row</div><div class="congkak-board"></div><div class="board-label">Your row • your store is on the right</div><div class="bar"><button class="quiet" id="reset-board">New match</button></div><div class="feedback" role="status"></div></div>`);
   const board=container.querySelector('.congkak-board');
   const pits=()=>Array.from({length:16},(_,index)=>index===7||index===15?0:4);
@@ -30,7 +30,7 @@ export function congkak(container,stamp){
       }
       if(!done)narration.push('Your turn.');
     }
-    if(done){stamp('congkak');narration.push(`${seeds[7]===seeds[15]?'A tie!':seeds[7]>seeds[15]?'You won!':'Pak Rahim wins!'} ${seeds[7]}–${seeds[15]}. Passport stamp earned.`);}
+    if(done)narration.push(`${seeds[7]===seeds[15]?'A tie!':seeds[7]>seeds[15]?'You won!':'Pak Rahim wins!'} ${seeds[7]}–${seeds[15]}.`);
     draw(); feedback(container,narration.join(' '));
     (board.querySelector(`button[data-pit="${origin}"]:enabled`)||board.querySelector('button:enabled')||container.querySelector('#reset-board')).focus();
   }
