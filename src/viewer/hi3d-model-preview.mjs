@@ -19,7 +19,7 @@ export function disposePreviewModel(model){
   for(const geometry of geometries)geometry.dispose();
 }
 
-export function mountPreview(canvas,id,model,{dispose=()=>disposePreviewModel(model),pitch:initialPitch,frameHeight}={}){
+export function mountPreview(canvas,id,model){
   if(!previewRenderer) previewRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
   const renderer=previewRenderer;
   renderer.setClearColor('#25382e',1);
@@ -29,38 +29,24 @@ export function mountPreview(canvas,id,model,{dispose=()=>disposePreviewModel(mo
   const lamp=new THREE.DirectionalLight('#ffebd1',2.15);lamp.position.set(-3,5,5);scene.add(lamp);
   const rim=new THREE.DirectionalLight('#c2dccb',1.15);rim.position.set(4,3,-4);scene.add(rim);
   const rig=new THREE.Group(); scene.add(rig); rig.add(model);
-  const camera=frameHeight?new THREE.OrthographicCamera(-1,1,1,-1,.05,100):new THREE.PerspectiveCamera(37,1,.05,100);
-  const exhibitDiameter=3.6;
-  if(frameHeight){
-    rig.position.y=-frameHeight/2;
-  }else{
-    rig.updateMatrixWorld(true);
-    const bounds=new THREE.Box3().setFromObject(model), size=bounds.getSize(new THREE.Vector3());
-    const extent=Math.max(size.x,size.y,size.z);
-    if(!Number.isFinite(extent)||extent<=0)throw Error('The exhibit has invalid bounds');
-    const scale=exhibitDiameter/extent;
-    rig.scale.setScalar(scale);rig.position.copy(bounds.getCenter(new THREE.Vector3())).multiplyScalar(-scale);
-  }
-  let yaw=-.4, pitch=initialPitch??({kolam:1.05,congkak:1.05,murukku:.73,lion:.23,wau:.06,ketupat:.05,ornament:.05,mandarin:.38}[id]??.23), drag=null;
+  const bounds=new THREE.Box3().setFromObject(model);
+  const center=bounds.getCenter(new THREE.Vector3()), size=bounds.getSize(new THREE.Vector3());
+  const extent=Math.max(size.x,size.y,size.z);
+  if(!Number.isFinite(extent)||extent<=0)throw Error('The exhibit has invalid bounds');
+  const scale=3.6/extent;
+  rig.scale.setScalar(scale);rig.position.copy(center).multiplyScalar(-scale);
+  const radius=extent*scale/2;
+  const camera=new THREE.PerspectiveCamera(37,1,.05,100);
+  let yaw=-.4, pitch=({kolam:1.05,congkak:1.05,murukku:.73,lion:.23,wau:.06,ketupat:.05,ornament:.05,mandarin:.38}[id]??.23), drag=null;
   const output=canvas.getContext('2d');
   function paint(){
-    const width=canvas.clientWidth,height=canvas.clientHeight;
-    if(!width||!height)return;
+    const bounds=canvas.getBoundingClientRect(); if(!bounds.width||!bounds.height)return;
+    const width=Math.round(bounds.width), height=Math.round(bounds.height);
     renderer.setSize(width,height,false);canvas.width=renderer.domElement.width;canvas.height=renderer.domElement.height;
-    const aspect=width/height;
-    let distance;
-    if(camera.isOrthographicCamera){
-      const halfHeight=frameHeight/(2*.94)*Math.max(1,.64/aspect);
-      camera.top=halfHeight;camera.bottom=-halfHeight;
-      camera.right=halfHeight*aspect;camera.left=-camera.right;
-      distance=frameHeight*3;
-    }else{
-      camera.aspect=aspect;
-      const halfAngle=THREE.MathUtils.degToRad(camera.fov/2);
-      const frameAngle=Math.min(halfAngle,Math.atan(Math.tan(halfAngle)*aspect));
-      distance=exhibitDiameter/(2*Math.sin(frameAngle))*1.05;
-    }
-    camera.updateProjectionMatrix();
+    camera.aspect=width/height;camera.updateProjectionMatrix();
+    const halfAngle=THREE.MathUtils.degToRad(camera.fov/2);
+    const frameAngle=Math.min(halfAngle,Math.atan(Math.tan(halfAngle)*camera.aspect));
+    const distance=radius/Math.sin(frameAngle)*1.05;
     camera.position.set(Math.sin(yaw)*Math.cos(pitch)*distance,Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(0,0,0);
     renderer.render(scene,camera);output.drawImage(renderer.domElement,0,0);
   }
@@ -72,6 +58,6 @@ export function mountPreview(canvas,id,model,{dispose=()=>disposePreviewModel(mo
   return ()=>{
     observer.disconnect();
     canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onkeydown=null;
-    dispose();
+    disposePreviewModel(model);
   };
 }

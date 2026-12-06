@@ -15,22 +15,9 @@ export function createPicking(canvas,camera,state,points,faceGeo){
     const proxy=new THREE.Mesh(faceGeo); proxy.position.set(point.x,point.y-(point.id==='lion'?.59:.22),point.z);
     proxy.scale.set(radius,point.id==='kolam'?.45:point.id==='ornament'?.69:radius,radius);proxy.updateMatrixWorld();proxy.userData.exhibit=point;return proxy;
   });
-  function aim(x,y){
-    const rect=canvas.getBoundingClientRect();pointer.set((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);
-  }
   function pick(x,y){
-    aim(x,y);
+    const rect=canvas.getBoundingClientRect();pointer.set((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);
     return ray.intersectObjects(hitboxes).find(hit=>Math.hypot(hit.object.position.x-state.x,hit.object.position.z-state.z)<8)?.object.userData.exhibit;
   }
-  function pickCloset(x,y,wardrobe,room){
-    aim(x,y);
-    const first=ray.intersectObjects(room.children,true).find(hit=>hit.object.visible&&hit.object.parent?.visible);
-    let object=first?.object;
-    while(object){
-      if(object===wardrobe)return true;
-      object=object.parent;
-    }
-    return false;
-  }
-  return {marker,pick,pickCloset};
+  return {marker,pick};
 }
