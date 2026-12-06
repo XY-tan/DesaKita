@@ -26,7 +26,7 @@ export function createWorld(canvas) {
   const {hosts,player,playerShadow}=spawnCharacters(scene,kit,stops);
   loadHostAppearances(hosts,stops);
   const avatar=createPlayerAppearance(player.group);
-  const state={x:entrance.x,z:entrance.z,angle:entrance.angle,pitch:defaultCameraPitch,zoom:1,playing:false,showTime:0,showing:false,elapsed:0,walkPhase:0,walkWeight:0};
+  const state={x:entrance.x,z:entrance.z,angle:entrance.angle,pitch:defaultCameraPitch,zoom:1,playing:false,inside:false,villagePosition:null,showTime:0,showing:false,elapsed:0,walkPhase:0,walkWeight:0};
   const {positionCamera,snap}=createCameraRig(camera,state);
   const {marker,pick}=createPicking(canvas,camera,state,points,kit.faceGeo);
   function resize(){ const rect=canvas.getBoundingClientRect(); if(!rect.width || !rect.height) return; renderer.setSize(rect.width,rect.height,false); camera.aspect=rect.width/rect.height; camera.updateProjectionMatrix(); }
@@ -37,7 +37,7 @@ export function createWorld(canvas) {
     state.elapsed+=dt;
     animateYard(dt,state.elapsed);
     animateRiver(state.elapsed);
-    const {stepX,stepZ}=movePlayer(state,dt,keys,kit.blocks);
+    const {stepX,stepZ}=movePlayer(state,dt,keys,state.inside?interior.blocks:kit.blocks);
     posePlayer(state,player,playerShadow,dt,stepX,stepZ);
     avatar.pose(dt,state.walkPhase,state.walkWeight);
     flags.forEach((flag,index)=>flag.rotation.x=Math.sin(index*.57+state.elapsed*2)*.23);
@@ -58,5 +58,5 @@ export function createWorld(canvas) {
     positionCamera(dt); renderer.render(scene,camera);
   }
   resize(); update(0,new Set());
-  return {state,resize,update,marker,place,turn,zoom,pick,avatar};
+  return {state,resize,update,marker,place,turn,zoom,pick,avatar,enterHome,exitHome};
 }
